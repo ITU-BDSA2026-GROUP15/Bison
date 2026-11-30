@@ -121,6 +121,10 @@ public class FuzzTests
         }
     }
     private sealed class ObservationTestRepository : IPostRepository{
+        public IEnumerable<ObservationDto> GetFavouriteObservations(string userId)
+{
+    return Enumerable.Empty<ObservationDto>();
+}
     private readonly List<Observation> _observations;
     private readonly List<Comment> _comments = new();
     public ObservationTestRepository(List<Observation> observations){

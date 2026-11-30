@@ -1,10 +1,15 @@
 using Bison.Core.Models;
 using Bison.Core.ModelsDTO;
 using Bison.Infrastructure.Repositories;
+using Bison.Core.ModelsDTO;
+using System.Linq;
 
 namespace Bison.Razor.Tests;
+
+
 internal sealed class TestRepository : IPostRepository
     {
+        
         private readonly Taxon _taxon;
         private readonly Author _author;
 
@@ -70,6 +75,10 @@ internal sealed class TestRepository : IPostRepository
         public IEnumerable<ObservationDto> GetObservationsByAuthor(string author, int page) =>
         throw new NotImplementedException();
 
+        public IEnumerable<ObservationDto> GetFavouriteObservations(string userId)
+        {   
+         return Enumerable.Empty<ObservationDto>();
+        }
         public ObservationDto? GetObservationDetails(int id) 
             => throw new NotImplementedException();
         

@@ -80,7 +80,10 @@ public class ProposalTests
             return Enumerable.Empty<ProposalDto>();
         }
 
-
+        public IEnumerable<ObservationDto> GetFavouriteObservations(string userId)
+        {
+            return Enumerable.Empty<ObservationDto>();
+        }
         // Implement other methods from IPostRepository as needed, throwing NotImplementedException for unneeded methods.
         public IEnumerable<ObservationDto> GetObservations(int page) =>
             throw new NotImplementedException();
