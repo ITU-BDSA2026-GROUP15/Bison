@@ -3,8 +3,14 @@ using Bison.Core.ModelsDTO;
 using Bison.Infrastructure.Repositories;
 
 namespace Bison.Razor.Tests;
+
+
 internal sealed class TestRepository : IPostRepository
     {
+        public IEnumerable<ObservationDto> GetFavouriteObservations(string userId)
+        {
+            return Array.Empty<ObservationDto>();
+        }   
         private readonly Taxon _taxon;
         private readonly Author _author;
 
