@@ -36,6 +36,11 @@
                     <option value="popularity">By popularity</option>
                 </select>
                 <button type="submit" class="btn btn-primary mt-2">Sort</button>
+
+                @if (Model.CurrentTaxonId.HasValue)
+    {
+        <input type="hidden" name="taxonId" value="@Model.CurrentTaxonId" />
+    }
             </form>
             </div>
 
