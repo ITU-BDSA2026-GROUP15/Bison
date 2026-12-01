@@ -6,7 +6,7 @@ using Bison.Infrastructure.Repositories;
 namespace Bison.Infrastructure.Services;
 
 public interface IFilterService{
-    public List<ObservationDto> GetObservationsFromTaxon (int taxonId, int page = 1);
+    public List<ObservationDto> GetObservationsFromTaxon (int taxonId, int page = 1, string sortOrder = "date");
 }
 
 public class FilterService : IFilterService
@@ -21,7 +21,7 @@ public class FilterService : IFilterService
 
     private const int PageSize = 32;
 
-    public List<ObservationDto> GetObservationsFromTaxon(int taxonId, int page = 1)
+    public List<ObservationDto> GetObservationsFromTaxon(int taxonId, int page = 1, string sortOrder = "date")
     {
         page = Math.Max(1, page);
 

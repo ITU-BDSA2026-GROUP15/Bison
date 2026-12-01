@@ -204,8 +204,7 @@ namespace Bison.Infrastructure.Repositories
             return _context.Posts.OfType<Observation>()
                 .Include(p => p.Author)
                 .Include(p => p.Taxon)
-                //.ThenInclude(t => t.Parent)
-                .OrderByDescending(p => p.TimeStamp)
+                .Include(p => p.likes)
                 .ToList();
         }
 
