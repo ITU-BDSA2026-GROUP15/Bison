@@ -51,7 +51,7 @@
                     }
 
             
-                    <small>@obs.LikeCount likes</small>
+                    
 
                     @if (User.Identity?.IsAuthenticated == true)
                     {
@@ -64,7 +64,9 @@
                             <input type="hidden" name="taxonId" value="@Model.CurrentTaxonId" />
 
                         <button type="submit">
-                            @(obs.IsLikedByCurrentUser ? "♥ Unlike" : "♡ Like")
+                            @(obs.IsLikedByCurrentUser ? "♥" : "♡") 
+                            @if (obs.LikeCount > 0) @obs.LikeCount
+                                
                         </button>
                         </form>
                     }
