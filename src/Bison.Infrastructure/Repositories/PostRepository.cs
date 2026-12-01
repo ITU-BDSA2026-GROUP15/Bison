@@ -45,7 +45,7 @@ namespace Bison.Infrastructure.Repositories
                 .Include(o => o.Author)
                 .Include(o => o.Taxon);
 
-            if(sortOrder == "Popularity")
+            if(sortOrder == "popularity")
                 {
                     query = query.OrderByDescending(o => o.likes.Count())
                     .ThenByDescending(o => o.PostId);

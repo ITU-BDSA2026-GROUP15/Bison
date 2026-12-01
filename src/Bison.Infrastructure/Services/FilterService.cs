@@ -42,11 +42,29 @@ public class FilterService : IFilterService
         //calling the wrapper, and verify the filtering
         var result = DafnyWrapper.Wrap.Filter(dafnyRoot, input);
 
+       
+        var filteredObservations = result.Elements
+            .Select(daf => daf.Observation);
+
         //unwrapping from dafnyObservation to Observation and convert to ViewModel
-        return result.Elements
-            .Skip((page-1) * PageSize)
+        var observations = filteredObservations;
+        
+        observations = observations.Skip((page - 1) * PageSize);
+
+            if(sortOrder == "popularity"){
+                observations=observations.OrderByDescending(o => o.likes.Count())
+                .ThenByDescending(o => o.PostId);
+    }   else {
+
+                observations=observations
+                .OrderByDescending(o => o.TimeStamp)
+                .ThenByDescending(o => o.PostId);
+                }
+
+                return observations
+
             .Take(PageSize)
-            .Select(daf => DtoMapper.ToObservationDto(daf.Observation))
+            .Select(observation => DtoMapper.ToObservationDto(observation))
             .ToList();
     }
 }
