@@ -36,20 +36,32 @@ namespace Bison.Infrastructure.Repositories
             return _context.Posts.Find(id);
         }
 
-        public IEnumerable<ObservationDto> GetObservations (int page)
+        public IEnumerable<ObservationDto> GetObservations (int page, string sortOrder="date")
         {
             page =Math.Max(1, page);
             int offset = (page-1) * PageSize;
-
-            return _context.Posts.OfType<Observation>()
+            
+            IQueryable<Observation> query= _context.Posts.OfType<Observation>()
                 .Include(o => o.Author)
-                .Include(o => o.Taxon)
-                .OrderByDescending(o => o.TimeStamp)
-                .ThenByDescending (o => o.PostId)
+                .Include(o => o.Taxon);
+
+            if(sortOrder == "Popularity")
+                {
+                    query = query.OrderByDescending(o => o.likes.Count())
+                    .ThenByDescending(o => o.PostId);
+            
+                }
+                else
+                {
+                    query= query.OrderByDescending(o => o.TimeStamp)
+                    .ThenByDescending(o => o.PostId);
+                    
+                }
+                return query
                 .Skip(offset)
                 .Take(PageSize)
                 .AsEnumerable()
-                .Select(DtoMapper.ToObservationDto) //Mapper will be created later
+                .Select(DtoMapper.ToObservationDto) 
                 .ToList();
 
         }
@@ -221,33 +233,33 @@ namespace Bison.Infrastructure.Repositories
 
     public async Task<bool> SetLikeAsync(
     int observationId, string userId, bool isLiked)
-{
-    var observationExists = await _context.Posts
-        .OfType<Observation>()
-        .AnyAsync(observation => observation.PostId == observationId);
-
-    if (!observationExists)
-        return false;
-
-    var existingLike = await _context.ObservationLikes
-        .FindAsync(observationId, userId);
-
-    if (isLiked && existingLike is null)
     {
-        _context.ObservationLikes.Add(new ObservationLike
-        {
-            ObservationId = observationId,
-            UserId = userId
-        });
-    }
-    else if (!isLiked && existingLike is not null)
-    {
-        _context.ObservationLikes.Remove(existingLike);
-    }
+        var observationExists = await _context.Posts
+            .OfType<Observation>()
+            .AnyAsync(observation => observation.PostId == observationId);
 
-    await _context.SaveChangesAsync();
-    return true;
-}
+        if (!observationExists)
+            return false;
+
+        var existingLike = await _context.ObservationLikes
+            .FindAsync(observationId, userId);
+
+        if (isLiked && existingLike is null)
+            {
+                _context.ObservationLikes.Add(new ObservationLike
+                {
+                    ObservationId = observationId,
+                    UserId = userId
+                });
+            }
+        else if (!isLiked && existingLike is not null)
+            {
+                _context.ObservationLikes.Remove(existingLike);
+            }
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
 
 
         public Author? GetAuthorByName(string name)

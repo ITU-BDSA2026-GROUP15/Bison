@@ -13,7 +13,9 @@ public interface IObservationService
 {
     // Henter en side med observationer. Standard er side 1
 
-    List<ObservationDto> GetObservations (int page = 1);
+    List<ObservationDto> GetObservations (
+        int page = 1,
+    string sortOrder = "date");
 
     // Henter en side med observationer fra en bestemt forfatter.
     List<ObservationDto> GetObservationsFromAuthor(
@@ -67,10 +69,10 @@ public class ObservationService : IObservationService
         _repo = repo;
     }
 
-    public List<ObservationDto> GetObservations(int page = 1)
+    public List<ObservationDto> GetObservations(int page = 1, string sortOrder = "date")
     
         // Sender sidetallet videre til databasekoden.
-        => _repo.GetObservations(page).ToList();
+        => _repo.GetObservations(page,sortOrder).ToList();
     
 
   public List<ObservationDto> GetObservationsFromAuthor(string author, int page=1)
