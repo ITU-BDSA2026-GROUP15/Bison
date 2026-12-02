@@ -39,6 +39,14 @@
                         </strong>
                         @*  display the message belonging to the current observation *@
                         @obs.Text
+                        @*vi kan ny klikke på observationen for at tilgå detaljerne*@
+                        <a href = "/ob/@obs.Id"></a>"
+
+                        @*for UX er der ogsp kommet et explicit link man kan trykke på*@
+                        <small>
+                            <a href="/ob/@obs.Id">View details</a>
+                        </small>
+
                         <small>&mdash; @obs.TimeStamp</small>
                     </p>
                     @if (obs.PictureUrl != null)
