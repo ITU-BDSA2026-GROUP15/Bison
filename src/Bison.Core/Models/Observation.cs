@@ -19,4 +19,7 @@ public class Observation : Post {
     // Contains the proposed taxon identifications for this observation.
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();
     public ICollection<Proposal> Proposals { get; set; } = new List<Proposal>();
+
+    public ICollection<ObservationLike> likes { get; set; } = new List<ObservationLike>(); 
+    
 }

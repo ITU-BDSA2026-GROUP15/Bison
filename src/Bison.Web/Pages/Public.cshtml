@@ -27,6 +27,23 @@
     {
         // if true, then create a list of the observations
         <ul id="messagelist" class="observations">
+            
+            <div class="d-flex justify-content-end">
+                
+            <form method="get">
+                <select name="sortOrder" class="form-select">
+                    <option value="date">By recency</option>
+                    <option value="popularity">By popularity</option>
+                </select>
+                <button type="submit" class="btn btn-primary mt-2">Sort</button>
+
+                @if (Model.CurrentTaxonId.HasValue)
+    {
+        <input type="hidden" name="taxonId" value="@Model.CurrentTaxonId" />
+    }
+            </form>
+            </div>
+
 
             @* now we run through eah observation 1 at a time *@
             @foreach (var obs in Model.Observations)
@@ -51,7 +68,7 @@
                     }
 
             
-                    <small>@obs.LikeCount likes</small>
+                    
 
                     @if (User.Identity?.IsAuthenticated == true)
                     {
@@ -64,7 +81,9 @@
                             <input type="hidden" name="taxonId" value="@Model.CurrentTaxonId" />
 
                         <button type="submit">
-                            @(obs.IsLikedByCurrentUser ? "♥ Unlike" : "♡ Like")
+                            @(obs.IsLikedByCurrentUser ? "♥" : "♡") 
+                            @if (obs.LikeCount > 0) @obs.LikeCount
+                                
                         </button>
                         </form>
                     }

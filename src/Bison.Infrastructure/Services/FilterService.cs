@@ -6,7 +6,7 @@ using Bison.Infrastructure.Repositories;
 namespace Bison.Infrastructure.Services;
 
 public interface IFilterService{
-    public List<ObservationDto> GetObservationsFromTaxon (int taxonId, int page = 1);
+    public List<ObservationDto> GetObservationsFromTaxon (int taxonId, int page = 1, string sortOrder = "date");
 }
 
 public class FilterService : IFilterService
@@ -21,7 +21,7 @@ public class FilterService : IFilterService
 
     private const int PageSize = 32;
 
-    public List<ObservationDto> GetObservationsFromTaxon(int taxonId, int page = 1)
+    public List<ObservationDto> GetObservationsFromTaxon(int taxonId, int page = 1, string sortOrder = "date")
     {
         page = Math.Max(1, page);
 
@@ -42,11 +42,29 @@ public class FilterService : IFilterService
         //calling the wrapper, and verify the filtering
         var result = DafnyWrapper.Wrap.Filter(dafnyRoot, input);
 
+       
+        var filteredObservations = result.Elements
+            .Select(daf => daf.Observation);
+
         //unwrapping from dafnyObservation to Observation and convert to ViewModel
-        return result.Elements
-            .Skip((page-1) * PageSize)
+        var observations = filteredObservations;
+        
+        observations = observations.Skip((page - 1) * PageSize);
+
+            if(sortOrder == "popularity"){
+                observations=observations.OrderByDescending(o => o.likes.Count())
+                .ThenByDescending(o => o.PostId);
+    }   else {
+
+                observations=observations
+                .OrderByDescending(o => o.TimeStamp)
+                .ThenByDescending(o => o.PostId);
+                }
+
+                return observations
+
             .Take(PageSize)
-            .Select(daf => DtoMapper.ToObservationDto(daf.Observation))
+            .Select(observation => DtoMapper.ToObservationDto(observation))
             .ToList();
     }
 }

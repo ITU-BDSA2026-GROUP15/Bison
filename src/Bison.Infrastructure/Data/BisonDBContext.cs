@@ -80,7 +80,7 @@ namespace Bison.Infrastructure.Data
 
            //observationId points to the observation:
            likes.HasOne(like=>like.Observation)
-           .WithMany()
+           .WithMany(o=> o.likes)
            .HasForeignKey(like => like.ObservationId);
 
 

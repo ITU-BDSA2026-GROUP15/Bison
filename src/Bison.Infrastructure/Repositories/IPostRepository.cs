@@ -12,7 +12,7 @@ namespace Bison.Infrastructure.Repositories
         void InsertPost(Post post);
 
        
-        IEnumerable<ObservationDto> GetObservations (int page);
+        IEnumerable<ObservationDto> GetObservations (int page, string sortOrder);
 
         IEnumerable<ObservationDto> GetObservationsByAuthor (string author, int page);
         ObservationDto? GetObservationDetails(int id);

@@ -45,14 +45,15 @@ public class PublicModel : PageModel
 
     //Razor-siden til at læse sidetallet fra URL’en og sende det videre.
     //[FromQuery] læser page fra URL’en,
-    public async Task<IActionResult> OnGet([FromQuery] int page=1, [FromQuery] int? taxonId = null)
+    public async Task<IActionResult> OnGet([FromQuery] int page=1, [FromQuery] int? taxonId = null, [FromQuery] string sortOrder = "date")
     {
         CurrentPage = Math.Max(1, page);
         CurrentTaxonId = taxonId;
+        sortOrder = sortOrder.ToLower() == "popularity" ? "popularity" : "date";
 
         Observations = taxonId.HasValue
-            ? _filterService.GetObservationsFromTaxon(taxonId.Value, CurrentPage)
-            : _service.GetObservations(CurrentPage);
+            ? _filterService.GetObservationsFromTaxon(taxonId.Value, CurrentPage, sortOrder).ToList()
+            : _service.GetObservations(CurrentPage, sortOrder);
 
         // Hent taxonerne til formularens dropdown, hvis brugeren er logget ind.
         // Besøgende får ikke vist formularen, så for dem forbliver listen tom.
