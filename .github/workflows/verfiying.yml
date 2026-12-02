@@ -20,10 +20,12 @@ jobs:
           dafny-version: '4.11.0'
       
       - name: Verfiy Dafny
-        run: dafny verify src/Bison.Infrastructure/Dafny/Wrapper.dfy
+        working-directory: src/Bison.Infrastructure/Dafny
+        run: dafny verify Wrapper.dfy
 
       - name: Generate C# from Dafny
-        run: dafny translate cs --include-runtime src/Bison.Infrastructure/Dafny/Wrapper.dfy --output src/Bison.Infrastructure/DafnyWrapper/Wrapper.cs
+        working-directory: src/Bison.Infrastructure/Dafny
+        run: dafny translate cs --include-runtime Wrapper.dfy --output ../DafnyWrapper/Wrapper.cs
 
       # If changes have been made to the .dfy files, we should generate a new Wrapper.cs
       # This step check if the wrapper is up to date with the .dfy files
