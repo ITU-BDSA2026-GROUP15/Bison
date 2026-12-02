@@ -20,13 +20,13 @@ jobs:
           dafny-version: '4.11.0'
       
       - name: Verfiy Dafny
-        run: dafny verify src/Bison.Dafny/Wrapper.dfy
+        run: dafny verify src/Bison.Infrastructure/Dafny/Wrapper.dfy
 
       - name: Generate C# from Dafny
-        run: dafny translate cs --include-runtime src/Bison.Dafny/Wrapper.dfy --output src/bison.razor/DafnyWrapper/Wrapper.cs
+        run: dafny translate cs --include-runtime src/Bison.Infrastructure/Dafny/Wrapper.dfy --output src/Bison.Infrastructure/DafnyWrapper/Wrapper.cs
 
       # If changes have been made to the .dfy files, we should generate a new Wrapper.cs
       # This step check if the wrapper is up to date with the .dfy files
       # We can put the wrapper.cs in .gitignore, so a new file is generated each time
       - name: Check generated code is up to date
-        run: git diff --exit-code src/bison.razor/DafnyWrapper/Wrapper.cs
+        run: git diff --exit-code src/Bison.Infrastructure/DafnyWrapper/Wrapper.cs

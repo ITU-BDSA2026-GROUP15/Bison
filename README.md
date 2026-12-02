@@ -7,7 +7,7 @@ Bison is a Razor Pages web application for observing and commenting on bird obse
 Clone the repository and run the web application from the repository root:
 
 ```bash
-dotnet run --project src/Bison.Razor
+dotnet run --project src/Bison.Web
 ```
 
 ## URL for webapp:
@@ -20,7 +20,7 @@ Works a looot better in Chrome especially with authentication
 
 ## Generating the Dafny wrapper
 
-The filtering logic is verified in Dafny (`Bison.Dafny/`) and compiled to C#.
+The filtering logic is verified in Dafny (`src/Bison.Infrastructure/Dafny/`) and compiled to C#.
 `Wrapper.cs` is **generated**, so do not edit it by hand. Change the `.dfy` files and regenerate instead.
 
 **Requirements:** Dafny 4.x (`dotnet tool install --global dafny`) and .NET.
@@ -29,17 +29,17 @@ The filtering logic is verified in Dafny (`Bison.Dafny/`) and compiled to C#.
 
 1. Go to the Dafny folder:
 ```
-   cd Bison.Dafny
+   cd src/Bison.Infrastructure/Dafny
 ```
 2. Generate the C# code (includes the Dafny runtime):
 ```
-   dafny translate cs --include-runtime Wrapper.dfy --output ../Bison.Razor/DafnyWrapper/Wrapper.cs
+   dafny translate cs --include-runtime Wrapper.dfy --output ../DafnyWrapper/Wrapper.cs
 ```
-3. Check the  `Wrapper.cs` is in `Bison.Razor/DafnyWrapper/` with the newly generated file.
+3. Check the  `Wrapper.cs` is in `src/Bison.Infrastructure/DafnyWrapper/` with the newly generated file.
 4. Build the project.
 
 **Usage from C#:**
 ```csharp
-Bison.Dafny.wrapper.Wrap.Filter(root, observations);
+DafnyWrapper.Wrap.Filter(root, observations);
 ```
-Note that `observations` must be a `Dafny.ISequence<DafnyObservation>`, not a `List`.
+Note that `observations` must be a `Dafny.ISequence<DafnyObservation>`, not a `List`. Add `using Dafny;` to use `Sequence<T>.FromArray(...)` to create it.
