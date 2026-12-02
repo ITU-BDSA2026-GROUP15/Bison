@@ -1,6 +1,6 @@
 namespace Bison.Core.Models;
 
-// C#-implementeringen af {:extern}-klassen Observation fra src/Bison.Dafny/dafnyModels.dfy.
+// C#-implementeringen af {:extern}-klassen Observation fra src/Bison.Infrastructure/Dafny/dafnyModels.dfy.
 public class DafnyObservation
 {
     // Den originale observation.
