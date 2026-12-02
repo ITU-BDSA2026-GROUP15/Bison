@@ -160,6 +160,9 @@ public class FuzzTests
     public Author? GetAuthorByName(string name) =>
             throw new NotImplementedException();
 
+    public List<Observation> GetObservations(int id, string author) => throw new NotImplementedException();
+
+
 
     public Post GetPost(int id) =>
             throw new NotImplementedException();
@@ -184,6 +187,8 @@ public class FuzzTests
     public void UpdatePost(Post post) { }
    
     public void Save() { }
+
+    
    
     public Taxon? GetTaxon(int id) => throw new NotImplementedException();
 
