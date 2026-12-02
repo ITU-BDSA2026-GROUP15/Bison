@@ -1,6 +1,6 @@
 using Bison.Core.Models;
 using Bison.Core.ModelsDTO;
-using Bison.Infrastructure.DafnyWrapper;
+using Dafny;
 using Bison.Infrastructure.Repositories;
 
 namespace Bison.Infrastructure.Services;
