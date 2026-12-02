@@ -100,6 +100,8 @@ public class ProposalTests
         public Observation? GetObservationEntity(int id) =>
             throw new NotImplementedException();
 
+        public IEnumerable<ObservationDto> GetObservations(int page, string sortOrder) => throw new NotImplementedException();
+
         public Taxon? GetTaxon(int id) =>
             throw new NotImplementedException();
 

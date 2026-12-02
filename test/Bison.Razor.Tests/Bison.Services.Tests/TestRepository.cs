@@ -96,6 +96,8 @@ internal sealed class TestRepository : IPostRepository
         public Post GetPost(int id) => throw new NotImplementedException();
         public void UpdatePost(Post post) => throw new NotImplementedException();
         public void DeletePost(int id) => throw new NotImplementedException();
+
+        public IEnumerable<ObservationDto> GetObservations(int page, string sortOrder) => throw new NotImplementedException();
         
 
         public List<Observation> GetAllObservations() => throw new NotImplementedException();
