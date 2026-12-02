@@ -160,7 +160,7 @@ public class FuzzTests
     public Author? GetAuthorByName(string name) =>
             throw new NotImplementedException();
 
-    public List<Observation> GetObservations(int id, string author) => throw new NotImplementedException();
+    public IEnumerable<ObservationDto> GetObservations(int id, string author) => throw new NotImplementedException();
 
 
 
