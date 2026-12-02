@@ -55,7 +55,14 @@
                             <a href="/obs/@obs.AuthorName">@obs.AuthorName</a>
                         </strong>
                         @*  display the message belonging to the current observation *@
+                        
+
                         @obs.Text
+                        @*for UX er der ogsp kommet et explicit link man kan trykke på*@
+                        <small>
+                            <a href="/ob/@obs.Id">View details</a>
+                        </small>
+
                         <small>&mdash; @obs.TimeStamp</small>
                     </p>
                     @if (obs.PictureUrl != null)
