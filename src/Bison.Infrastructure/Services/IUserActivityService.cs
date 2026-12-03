@@ -27,7 +27,15 @@ public class UserActivityService : IUserActivityService
     }
 
     public List<ObservationDto> GetObservationsFromAuthor(string author)
-    => _observations.GetObservationsFromAuthor(author);
+    => _context.Posts.OfType<Observation>()
+        .Include(o => o.Author)
+        .Include(o => o.Taxon)
+        .Where(o => o.Author.Name == author)
+        .OrderByDescending(o => o.TimeStamp)
+        .ThenByDescending(o => o.PostId)
+        .AsEnumerable()
+        .Select(DtoMapper.ToObservationDto)
+        .ToList();
 
     public List<CommentDto> GetCommentsFromAuthor(string author)
         => _context.Posts.OfType<Comment>()
