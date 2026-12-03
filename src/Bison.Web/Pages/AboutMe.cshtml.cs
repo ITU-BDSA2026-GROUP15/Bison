@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Bison.Web.Pages;
 
+
 // Kræver login, for at man kan se siden.
 [Authorize]
 public class AboutMeModel : PageModel

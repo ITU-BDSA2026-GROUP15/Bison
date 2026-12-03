@@ -18,6 +18,7 @@ var dbPath   = envPath ?? tempPath;
 
 builder.Services.AddDbContext<BisonDBContext>(options => options.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<IPostRepository, PostRepository>();
+builder.Services.AddScoped<IUserActivityService, UserActivityService>();
 
 builder.Services.AddScoped<IFilterService, FilterService>();
 
