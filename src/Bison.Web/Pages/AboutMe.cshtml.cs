@@ -1,8 +1,6 @@
-using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Bison.Web.Pages;
@@ -17,8 +15,6 @@ public class AboutMeModel : PageModel
     {
         _service = service;
     }
-
-    // Razor Pages læser værdierne fra formularen.
 
 
     public void OnGet()
