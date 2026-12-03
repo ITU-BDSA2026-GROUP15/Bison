@@ -17,13 +17,10 @@ public interface IUserActivityService
 public class UserActivityService : IUserActivityService
 {
     private readonly BisonDBContext _context;
-    private readonly IObservationService _observations;
 
-
-   public UserActivityService(BisonDBContext context, IObservationService observations)
+   public UserActivityService(BisonDBContext context)
     {
         _context = context;
-        _observations = observations;
     }
 
     public List<ObservationDto> GetObservationsFromAuthor(string author)
