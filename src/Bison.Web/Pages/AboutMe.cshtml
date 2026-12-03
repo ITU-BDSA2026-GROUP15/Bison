@@ -1,0 +1,69 @@
+@page
+@model Bison.Web.Pages.AboutMeModel
+@{
+    ViewData["Title"] = "About Me";
+    Layout = "Shared/_Layout";
+}
+
+<h2>About Me</h2>
+<p>Name: @Model.Name</p>
+<p>Email: @Model.Email</p>
+
+<h3>My observations</h3>
+    @if (Model.Observations.Any())
+    {
+        <ul class="observations">
+            @foreach (var obs in Model.Observations)
+            {
+                <li>
+                    <p>
+                        @obs.Text
+                        <small>&mdash; @obs.TimeStamp</small>
+                    </p>
+                    @if (obs.PictureUrl != null)
+                    {
+                        <img class="observation-picture" src="@obs.PictureUrl" alt="Picture of the observed animal">
+                        @if (obs.License != null)
+                        {
+                            <partial name="_PictureLicense" model="obs.License" />
+                        }
+                    }
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>You have no observations yet.</p>
+    }
+
+<h3>My comments</h3>
+    @if (Model.Comments.Any())
+    {
+        <ul>
+            @foreach (var c in Model.Comments)
+            {
+                <li>@c.Text <small>&mdash; @c.TimeStamp</small></li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>You have no comments yet.</p>
+    }
+
+
+<h3>My proposals</h3>
+    @if (Model.Proposals.Any())
+    {
+        <ul>
+            @foreach (var p in Model.Proposals)
+            {
+                <li>@p.DanishVernacularName: @p.Text <small>&mdash; @p.TimeStamp</small></li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>You have no proposals yet.</p>
+    }
