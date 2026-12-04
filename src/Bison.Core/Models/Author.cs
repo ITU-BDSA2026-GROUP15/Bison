@@ -8,6 +8,11 @@ public class Author {
     public string Name{ get;  set; } = string.Empty;
     public string Email{ get;  set; } = string.Empty;
 
+    // Id på den login-bruger (ApplicationUser), forfatteren tilhører.
+    // Bruges til at koble bruger og forfatter i stedet for navnet, så Name kan være et kort,
+    // ikke-unikt visningsnavn uden e-mail. Null for seed-forfattere, der ikke har et login.
+    public string? UserId { get; set; }
+
 
     // Contains the author's observations, comments, and proposals.
     public ICollection<Post> Posts{ get; set;} = new List<Post>();

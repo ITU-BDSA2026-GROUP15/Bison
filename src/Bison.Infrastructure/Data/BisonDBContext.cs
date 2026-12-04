@@ -44,6 +44,19 @@ namespace Bison.Infrastructure.Data
                 .IsRequired(false) // En post kan eksistere uden forfatter ("deleted user").
                 .OnDelete(DeleteBehavior.SetNull); // Slettes en Author, kobles posts fra i stedet for at blive slettet.
 
+            // Author -> ApplicationUser: hver login-bruger har højst én forfatter.
+            // Author ligger i Bison.Core, som ikke kender ApplicationUser, så relationen sættes op her uden navigation.
+            modelBuilder.Entity<Author>()
+                .HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(a => a.UserId)
+                .OnDelete(DeleteBehavior.SetNull); // Slettes login-brugeren, mister forfatteren bare koblingen.
+
+            // Unikt indeks: to forfattere kan ikke pege på samme bruger. Flere NULL-værdier er tilladt.
+            modelBuilder.Entity<Author>()
+                .HasIndex(a => a.UserId)
+                .IsUnique();
+
             // Global query filter (Lock 12.4.4): soft-deletede posts bliver aldrig hentet,
             // medmindre man eksplicit skriver .IgnoreQueryFilters().
             modelBuilder.Entity<Post>()

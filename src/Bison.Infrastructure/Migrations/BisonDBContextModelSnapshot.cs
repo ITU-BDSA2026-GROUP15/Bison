@@ -31,7 +31,13 @@ namespace Bison.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("AuthorId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Authors");
                 });
@@ -359,6 +365,14 @@ namespace Bison.Infrastructure.Migrations
                         });
 
                     b.HasDiscriminator().HasValue("Proposal");
+                });
+
+            modelBuilder.Entity("Bison.Core.Models.Author", b =>
+                {
+                    b.HasOne("Bison.Infrastructure.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Bison.Core.Models.ObservationLike", b =>
