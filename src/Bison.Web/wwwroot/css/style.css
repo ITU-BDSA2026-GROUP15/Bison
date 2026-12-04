@@ -300,3 +300,12 @@ ul.nav li a {
 ul.nav li a:hover {
     background-color: #8b4949;
 }
+
+/* Tydeligt rød knap til farlige handlinger, fx "Forget me!". */
+button.danger {
+    background-color: #d32f2f;
+}
+
+button.danger:hover {
+    background-color: #9a0007;
+}
