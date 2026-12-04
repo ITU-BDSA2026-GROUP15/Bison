@@ -22,7 +22,14 @@
         <div class ="observation">
             <p>
                 <strong>
-                    <a href="/obs/@ob.AuthorName">@ob.AuthorName</a>
+                    @if (ob.IsAuthorDeleted)
+                    {
+                        @ob.AuthorName
+                    }
+                    else
+                    {
+                        <a href="/obs/@ob.AuthorName">@ob.AuthorName</a>
+                    }
                 </strong>
                 @ob.Text
                 <small>&mdash; @ob.TimeStamp</small>

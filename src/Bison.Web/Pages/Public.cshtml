@@ -52,7 +52,14 @@
                     <p>
                         @* now we display the observations and generates a page /obs/author *@
                         <strong>
-                            <a href="/obs/@obs.AuthorName">@obs.AuthorName</a>
+                            @if (obs.IsAuthorDeleted)
+                            {
+                                @obs.AuthorName
+                            }
+                            else
+                            {
+                                <a href="/obs/@obs.AuthorName">@obs.AuthorName</a>
+                            }
                         </strong>
                         @*  display the message belonging to the current observation *@
                         

@@ -5,12 +5,16 @@ namespace Bison.Infrastructure.Repositories;
 
 public static class DtoMapper
 {
+    // Det navn, der vises, når en post er koblet fra sin forfatter via "Forget me!" (Author er null).
+    public const string DeletedUserName = "deleted user";
+
     public static ObservationDto ToObservationDto(Observation o) => new ObservationDto
     {
         Id = o.PostId,
         Text = o.Text,
         TimeStamp = o.TimeStamp.ToString("yyyy-MM-dd HH:mm"),
-        AuthorName = o.Author.Name,
+        AuthorName = o.Author?.Name ?? DeletedUserName,
+        IsAuthorDeleted = o.Author is null,
         DanishVernacularName = o.Taxon?.VernacularName ?? "",
         PictureUrl = o.PictureUrl,
         License = o.License
@@ -21,7 +25,7 @@ public static class DtoMapper
             Id = c.PostId,
             Text = c.Text,
             TimeStamp = c.TimeStamp.ToString("yyyy-MM-dd HH:mm"),
-            AuthorName = c.Author.Name,
+            AuthorName = c.Author?.Name ?? DeletedUserName,
 
         };
 
@@ -30,7 +34,7 @@ public static class DtoMapper
             Id = p.PostId,
             Text = p.Text,
             TimeStamp = p.TimeStamp.ToString("yyyy-MM-dd HH:mm"),
-            AuthorName = p.Author.Name,
+            AuthorName = p.Author?.Name ?? DeletedUserName,
             DanishVernacularName = p.Taxon?.VernacularName ?? "",
         };
 
