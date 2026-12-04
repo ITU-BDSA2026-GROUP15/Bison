@@ -10,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AddPageRoute("/Public", "/");
+    // /obs/me viser den indloggede brugers egne observationer (UserTimeline uden authorId).
+    o.Conventions.AddPageRoute("/UserTimeline", "/obs/me");
 }); // tilføjede razor pages til programmet
 
 var envPath  = Environment.GetEnvironmentVariable("BISONDBPATH");   // kan måske være null

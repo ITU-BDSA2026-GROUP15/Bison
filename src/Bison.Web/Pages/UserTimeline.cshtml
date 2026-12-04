@@ -1,12 +1,8 @@
-﻿@page "/obs/{author}"
+﻿@page "/obs/{authorId:int}"
 @model Bison.Web.Pages.UserTimelineModel
 @{
     ViewData["Title"] = "Bison";
     Layout = "Shared/_Layout";
-    // getting the value of the URL author and store it locally
-    // HTTP context -> current HTTP request
-    // /obs/author
-    var routeName = HttpContext.GetRouteValue("author");
 }
 
 <div>
@@ -19,7 +15,7 @@
     else
     {
         @* Behold forfatterens navn i overskriften på andres oversigter. *@
-        <h2>@(routeName)'s Observations</h2>
+        <h2>@(string.IsNullOrEmpty(Model.AuthorName) ? "Observations" : Model.AuthorName + "'s Observations")</h2>
     }
 
     @*show all observations and list them for the author*@
@@ -31,7 +27,7 @@
                 <li>
                     <p>
                         <strong>
-                            <a href="/obs/@ob.AuthorName">@ob.AuthorName</a>
+                            <a href="/obs/@ob.AuthorId">@ob.AuthorName</a>
                         </strong>
                         @ob.Text
                         <small>&mdash; @ob.TimeStamp</small>

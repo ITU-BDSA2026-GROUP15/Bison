@@ -91,7 +91,7 @@ public class CreateObservationModel : PageModel
         }
 
         // Vis brugerens oversigt efter gemning.
-        return RedirectToPage("/UserTimeline", new { author = authorName });
+        return Redirect("/obs/me");
     }
 
     private PageResult ShowForm()

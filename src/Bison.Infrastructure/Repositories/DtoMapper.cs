@@ -14,6 +14,7 @@ public static class DtoMapper
         Text = o.Text,
         TimeStamp = o.TimeStamp.ToString("yyyy-MM-dd HH:mm"),
         AuthorName = o.Author?.Name ?? DeletedUserName,
+        AuthorId = o.AuthorId,
         IsAuthorDeleted = o.Author is null,
         DanishVernacularName = o.Taxon?.VernacularName ?? "",
         PictureUrl = o.PictureUrl,

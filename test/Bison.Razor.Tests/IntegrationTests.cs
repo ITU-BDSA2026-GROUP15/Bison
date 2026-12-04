@@ -35,7 +35,7 @@ public class IntegrationTests : IClassFixture<InMemoryDb>, IDisposable
     [Fact]
     public void GetObservationsFromAuthor_ReturnsOnlyThatAuthor()
     {
-        var observations = _repo.GetObservationsByAuthor("Yuki", 1);
+        var observations = _repo.GetObservationsByAuthor(2, 1); // Yuki har AuthorId 2
 
         // ASSERT
         // Alle observationer skal være Yukis.

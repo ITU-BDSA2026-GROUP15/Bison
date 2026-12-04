@@ -88,7 +88,7 @@ public class ProposalTests
         public IEnumerable<ObservationDto> GetObservations(int page) =>
             throw new NotImplementedException();
 
-        public IEnumerable<ObservationDto> GetObservationsByAuthor(string author, int page) =>
+        public IEnumerable<ObservationDto> GetObservationsByAuthor(int authorId, int page) =>
             throw new NotImplementedException();
 
         public ObservationDto? GetObservationDetails(int id) =>

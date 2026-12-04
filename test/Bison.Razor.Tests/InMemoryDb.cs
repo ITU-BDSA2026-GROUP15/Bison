@@ -44,14 +44,18 @@ public class InMemoryDb : IDisposable
         // Derfor seeder vi kun, hvis databasen er tom.
         if (context.Authors.Any()) return;
 
+        // Faste id'er, så tests kan bruge tidslinjen /obs/{authorId}: Johan = 1, Yuki = 2.
+
         var johan = new Author
         {
+            AuthorId = 1,
             Name = "Johan",
             Email = "johan@example.test"
         };
 
         var yuki = new Author
         {
+            AuthorId = 2,
             Name = "Yuki",
             Email = "yuki@example.test"
         };

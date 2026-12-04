@@ -2,7 +2,7 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div>
-            <a href="/obs/@(User.Identity.Name)">My Observations</a> |
+            <a href="/obs/me">My Observations</a> |
             <a href="/">Public Observations</a> |
             <a asp-page="/MyFavourite">My Favourites</a> |
             <a asp-page="/AboutMe">About Me</a> |

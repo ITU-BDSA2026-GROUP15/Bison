@@ -50,7 +50,7 @@
             {
                 <li>
                     <p>
-                        @* now we display the observations and generates a page /obs/author *@
+                        @* now we display the observations and generates a link to /obs/{authorId} *@
                         <strong>
                             @if (obs.IsAuthorDeleted)
                             {
@@ -58,7 +58,7 @@
                             }
                             else
                             {
-                                <a href="/obs/@obs.AuthorName">@obs.AuthorName</a>
+                                <a href="/obs/@obs.AuthorId">@obs.AuthorName</a>
                             }
                         </strong>
                         @*  display the message belonging to the current observation *@

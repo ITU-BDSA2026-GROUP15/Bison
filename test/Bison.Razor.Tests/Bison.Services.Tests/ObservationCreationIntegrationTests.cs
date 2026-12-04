@@ -51,7 +51,7 @@ public class ObservationCreationIntegrationTest
 
         var publicObservation = Assert.Single(readService.GetObservations());
         var authorObservation = Assert.Single(
-            readService.GetObservationsFromAuthor(authorName));
+            readService.GetObservationsFromAuthor(readService.GetAuthorIdByUserId("anne-id")!.Value));
 
         Assert.Equal(authorName, publicObservation.AuthorName);
         Assert.Equal(observationText, publicObservation.Text);

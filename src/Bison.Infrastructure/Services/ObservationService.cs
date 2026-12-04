@@ -17,9 +17,12 @@ public interface IObservationService
         int page = 1,
     string sortOrder = "date");
 
-    // Henter en side med observationer fra en bestemt forfatter.
+    // Henter en side med observationer fra en bestemt forfatter (Author.AuthorId).
     List<ObservationDto> GetObservationsFromAuthor(
-        string author, int page = 1);
+        int authorId, int page = 1);
+
+    // Finder AuthorId for login-brugeren (ApplicationUser.Id). Null, hvis brugeren ikke har skrevet noget endnu.
+    int? GetAuthorIdByUserId(string userId);
 
 
 
@@ -76,9 +79,11 @@ public class ObservationService : IObservationService
         => _repo.GetObservations(page,sortOrder).ToList();
     
 
-  public List<ObservationDto> GetObservationsFromAuthor(string author, int page=1)
-    
-        => _repo.GetObservationsByAuthor(author,page).ToList();
+  public List<ObservationDto> GetObservationsFromAuthor(int authorId, int page=1)
+        => _repo.GetObservationsByAuthor(authorId, page).ToList();
+
+  public int? GetAuthorIdByUserId(string userId)
+        => _repo.GetAuthorByUserId(userId)?.AuthorId;
     
 // now the getObservationDetails have and the entity -> viewModel conversion
        public ObservationDto? GetObservationDetails (int id)

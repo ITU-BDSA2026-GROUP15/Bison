@@ -14,7 +14,7 @@ namespace Bison.Infrastructure.Repositories
        
         IEnumerable<ObservationDto> GetObservations (int page, string sortOrder);
 
-        IEnumerable<ObservationDto> GetObservationsByAuthor (string author, int page);
+        IEnumerable<ObservationDto> GetObservationsByAuthor (int authorId, int page);
         ObservationDto? GetObservationDetails(int id);
         IEnumerable<CommentDto> GetComments (int observationId);
         IEnumerable<ProposalDto> GetProposals (int observationId);

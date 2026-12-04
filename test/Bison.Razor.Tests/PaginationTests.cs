@@ -31,14 +31,17 @@ public class PaginationTests : IClassFixture<InMemoryDb>
     // Lægger 69 observationer ind: 65 fra Peter og 4 fra Paul.
     private static void SeedData(BisonDBContext context)
     {
+        // Faste id'er, så testene kan bruge /obs/{authorId}: Peter = 1, Paul = 2.
         var peter = new Author
         {
+            AuthorId = 1,
             Name = "Peter",
             Email = "peter@example.test"
         };
 
         var paul = new Author
         {
+            AuthorId = 2,
             Name = "Paul",
             Email = "paul@example.test"
         };
@@ -84,7 +87,7 @@ public class PaginationTests : IClassFixture<InMemoryDb>
     // Theory kører samme test for hvert sæt InlineData.
     [Theory]
     [InlineData("/obs", 69)]
-    [InlineData("/obs/Peter", 65)]
+    [InlineData("/obs/1", 65)]
     public async Task Pages_ReturnCorrectObservationsWithoutOverlap(
         string route, int total)
     {
@@ -118,7 +121,7 @@ public class PaginationTests : IClassFixture<InMemoryDb>
 
     [Theory]
     [InlineData("/obs")]
-    [InlineData("/obs/Peter")]
+    [InlineData("/obs/1")]
     public async Task MissingPage_ReturnsSameAsPageOne(string route)
     {
         // Sammenligner URL'en uden sidetal med en eksplicit side 1.
@@ -131,19 +134,19 @@ public class PaginationTests : IClassFixture<InMemoryDb>
     [Fact]
     public async Task AuthorTimeline_ReturnsOnlyThatAuthorsObservations()
     {
-        var ids = await GetIds("/obs/Paul");
+        var ids = await GetIds("/obs/2");
 
         // Paul har kun disse fire observationer.
         Assert.Equal(new[] { 69, 68, 67, 66 }, ids);
 
         // Derfor skal hans anden side være tom.
-        Assert.Empty(await GetIds("/obs/Paul?page=2"));
+        Assert.Empty(await GetIds("/obs/2?page=2"));
     }
 
     [Fact]
     public async Task UnknownAuthor_ReturnsEmptyPage()
     {
         // En forfatter uden observationer skal give en tom side uden fejl.
-        Assert.Empty(await GetIds("/obs/Unknown"));
+        Assert.Empty(await GetIds("/obs/999"));
     }
 }

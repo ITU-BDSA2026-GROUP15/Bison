@@ -38,7 +38,7 @@ public class ApiTests : IClassFixture<InMemoryDb>
     {
         // ACT
         // Sender en GET-request til Yukis private tidslinje og læser svaret.
-        var response = await _client.GetAsync("/obs/Yuki");
+        var response = await _client.GetAsync("/obs/2"); // Yuki har AuthorId 2 i SeedJohanAndYuki
         var html = await response.Content.ReadAsStringAsync();
 
         // ASSERT

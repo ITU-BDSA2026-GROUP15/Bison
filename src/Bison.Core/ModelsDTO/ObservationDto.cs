@@ -10,8 +10,11 @@ public class ObservationDto
 
     public string AuthorName { get; set; } = string.Empty;
 
+    // Forfatterens id, bruges i links til /obs/{AuthorId}, så e-mailen ikke står i URL'en. Null for "deleted user".
+    public int? AuthorId { get; set; }
+
     // True, hvis forfatteren har brugt "Forget me!" og observationen er koblet fra brugeren.
-    // Bruges i views, så "deleted user" ikke bliver et link til /obs/{author}.
+    // Bruges i views, så "deleted user" ikke bliver et link til /obs/{authorId}.
     public bool IsAuthorDeleted { get; set; }
 
     public string DanishVernacularName { get; set; } = string.Empty;

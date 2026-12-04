@@ -57,15 +57,13 @@ public class ObservationCreationTests : BisonPageTest
         await Expect(publicObservation).ToBeVisibleAsync();
 
 
-        // Navigate back to the author's timeline by using the author's email
-        // as the URL parameter. This performs a fresh page load.
-
-        await Page.GotoAsync($"/UserTimeline?author={Uri.EscapeDataString(TestUserEmail)}");
+        // Navigate back to the user's own timeline. /obs/me is used instead of the email,
+        // so the email never appears in a URL. This performs a fresh page load.
+        await Page.GotoAsync("/obs/me");
 
         // Assert: Verify that the observation is still present after navigating
         // away from the timeline and loading it again, confirming it was persisted.
-        
-        await Page.GotoAsync($"/obs/{Uri.EscapeDataString(TestUserEmail)}");
+        await Expect(Page.GetByText(observationText)).ToBeVisibleAsync();
     }
 
 }

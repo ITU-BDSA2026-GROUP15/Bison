@@ -5,7 +5,7 @@
     Layout = "Shared/_Layout";
     // getting the value of the URL author and store it locally
     // HTTP context -> current HTTP request
-    // /obs/author
+    // /obs/{authorId}
     var routeName = HttpContext.GetRouteValue("id");
 }
 
@@ -28,7 +28,7 @@
                     }
                     else
                     {
-                        <a href="/obs/@ob.AuthorName">@ob.AuthorName</a>
+                        <a href="/obs/@ob.AuthorId">@ob.AuthorName</a>
                     }
                 </strong>
                 @ob.Text
