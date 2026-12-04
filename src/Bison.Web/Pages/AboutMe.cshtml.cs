@@ -34,8 +34,11 @@ public class AboutMeModel : PageModel
 
         Email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 
-        Observations = _activity.GetObservationsFromAuthor(Name);
-        Comments = _activity.GetCommentsFromAuthor(Name);
-        Proposals = _activity.GetProposalsFromAuthor(Name);
+        // Brugerens data findes via login-id (ApplicationUser.Id) og ikke via navnet.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+        Observations = _activity.GetObservationsFromAuthor(userId);
+        Comments = _activity.GetCommentsFromAuthor(userId);
+        Proposals = _activity.GetProposalsFromAuthor(userId);
     }
 }

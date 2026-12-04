@@ -16,8 +16,13 @@ public class ForgetUserIntegrationTests
     // Yuki har én observation og én comment på Johans observation.
     private static void Seed(BisonDBContext context)
     {
-        var johan = new Author { Name = "Johan", Email = "johan@example.test" };
-        var yuki = new Author { Name = "Yuki", Email = "yuki@example.test" };
+        // Forfattere er koblet til login-brugere via UserId (fremmednøgle), så brugerne skal findes i databasen.
+        context.Users.AddRange(
+            new ApplicationUser { Id = "johan-id", UserName = "johan@example.test" },
+            new ApplicationUser { Id = "yuki-id", UserName = "yuki@example.test" });
+
+        var johan = new Author { Name = "Johan", Email = "johan@example.test", UserId = "johan-id" };
+        var yuki = new Author { Name = "Yuki", Email = "yuki@example.test", UserId = "yuki-id" };
         var taxon = new Taxon { dwc_TaxonID = "test-taxon", VernacularName = "Testfugl" };
 
         var johansObservation = new Observation
@@ -40,10 +45,10 @@ public class ForgetUserIntegrationTests
     }
 
     // Kører ForgetUser i sin egen context, så vi bagefter læser frisk fra databasen.
-    private static void Forget(InMemoryDb db, string author, bool keepObservations)
+    private static void Forget(InMemoryDb db, string userId, bool keepObservations)
     {
         using var context = db.CreateContext();
-        new UserActivityService(context).ForgetUser(author, keepObservations);
+        new UserActivityService(context).ForgetUser(userId, keepObservations);
     }
 
     [Fact]
@@ -54,7 +59,7 @@ public class ForgetUserIntegrationTests
         using (var context = db.CreateContext()) Seed(context);
 
         // act
-        Forget(db, "Johan", keepObservations: true);
+        Forget(db, "johan-id", keepObservations: true);
 
         // assert
         using var assertContext = db.CreateContext();
@@ -78,7 +83,7 @@ public class ForgetUserIntegrationTests
         using (var context = db.CreateContext()) Seed(context);
 
         // act
-        Forget(db, "Johan", keepObservations: false);
+        Forget(db, "johan-id", keepObservations: false);
 
         // assert - query filteret skjuler de soft-deletede posts.
         using var assertContext = db.CreateContext();
@@ -103,7 +108,7 @@ public class ForgetUserIntegrationTests
         using (var context = db.CreateContext()) Seed(context);
 
         // act
-        Forget(db, "Johan", keepObservations);
+        Forget(db, "johan-id", keepObservations);
 
         // assert
         using var assertContext = db.CreateContext();
@@ -128,11 +133,41 @@ public class ForgetUserIntegrationTests
         using (var context = db.CreateContext()) Seed(context);
 
         // act - en bruger, der aldrig har skrevet noget, har ingen Author-række.
-        Forget(db, "Ukendt", keepObservations: false);
+        Forget(db, "ukendt-id", keepObservations: false);
 
         // assert
         using var assertContext = db.CreateContext();
         Assert.Equal(2, assertContext.Authors.Count());
         Assert.Equal(5, assertContext.Posts.Count());
+    }
+
+    [Fact]
+    public void ForgetUser_OtherUserWithSameName_IsNotAffected()
+    {
+        // arrange - en anden login-bruger, hvis forfatter også hedder "Johan".
+        // Før koblingen var på id, ville ForgetUser have ramt begge.
+        using var db = new InMemoryDb();
+        using (var context = db.CreateContext())
+        {
+            Seed(context);
+            context.Users.Add(new ApplicationUser { Id = "johan2-id", UserName = "johan2@example.test" });
+            var otherJohan = new Author { Name = "Johan", Email = "johan2@example.test", UserId = "johan2-id" };
+            context.Observations.Add(new Observation
+            {
+                Author = otherJohan,
+                Taxon = context.Taxons.Single(),
+                Text = "Den anden Johans observation",
+                TimeStamp = new DateTime(2026, 1, 6)
+            });
+            context.SaveChanges();
+        }
+
+        // act
+        Forget(db, "johan-id", keepObservations: false);
+
+        // assert - den anden Johan og hans observation er urørte.
+        using var assertContext = db.CreateContext();
+        Assert.Contains(assertContext.Authors, a => a.UserId == "johan2-id");
+        Assert.Contains(assertContext.Observations, o => o.Text == "Den anden Johans observation");
     }
 }

@@ -8,15 +8,16 @@ namespace Bison.Infrastructure.Services;
 
 public interface IUserActivityService
 {
-    List<ObservationDto> GetObservationsFromAuthor(string author);
+    // Alle metoder finder forfatteren via login-brugerens id (ApplicationUser.Id = Author.UserId) og ikke via navnet.
+    List<ObservationDto> GetObservationsFromAuthor(string userId);
 
-    List<CommentDto> GetCommentsFromAuthor(string author);
-    List<ProposalDto> GetProposalsFromAuthor(string author);
+    List<CommentDto> GetCommentsFromAuthor(string userId);
+    List<ProposalDto> GetProposalsFromAuthor(string userId);
 
     // "Forget me!": anonymiserer alle data om forfatteren.
     // keepObservations = true: observationerne bliver online, men vises som "deleted user".
     // keepObservations = false: observationerne soft-deletes også.
-    void ForgetUser(string author, bool keepObservations);
+    void ForgetUser(string userId, bool keepObservations);
 }
 
 public class UserActivityService : IUserActivityService
@@ -28,39 +29,39 @@ public class UserActivityService : IUserActivityService
         _context = context;
     }
 
-    public List<ObservationDto> GetObservationsFromAuthor(string author)
+    public List<ObservationDto> GetObservationsFromAuthor(string userId)
     => _context.Posts.OfType<Observation>()
         .Include(o => o.Author)
         .Include(o => o.Taxon)
-        .Where(o => o.Author.Name == author)
+        .Where(o => o.Author!.UserId == userId)
         .OrderByDescending(o => o.TimeStamp)
         .ThenByDescending(o => o.PostId)
         .AsEnumerable()
         .Select(DtoMapper.ToObservationDto)
         .ToList();
 
-    public List<CommentDto> GetCommentsFromAuthor(string author)
+    public List<CommentDto> GetCommentsFromAuthor(string userId)
         => _context.Posts.OfType<Comment>()
             .Include(c => c.Author)
-            .Where(c => c.Author.Name == author)
+            .Where(c => c.Author!.UserId == userId)
             .OrderByDescending(c => c.TimeStamp)
             .AsEnumerable()
             .Select(DtoMapper.ToCommentDto)
             .ToList();
 
-     public List<ProposalDto> GetProposalsFromAuthor(string author)
+     public List<ProposalDto> GetProposalsFromAuthor(string userId)
         => _context.Posts.OfType<Proposal>()
             .Include(p => p.Author)
             .Include(p => p.Taxon)
-            .Where(p => p.Author.Name == author)
+            .Where(p => p.Author!.UserId == userId)
             .OrderByDescending(p => p.TimeStamp)
             .AsEnumerable()
             .Select(DtoMapper.ToProposalDto)
             .ToList();
 
-    public void ForgetUser(string author, bool keepObservations)
+    public void ForgetUser(string userId, bool keepObservations)
     {
-        var authorEntity = _context.Authors.FirstOrDefault(a => a.Name == author);
+        var authorEntity = _context.Authors.FirstOrDefault(a => a.UserId == userId);
 
         // Brugeren har aldrig skrevet noget, så der findes ingen Author-række at anonymisere.
         if (authorEntity is null) return;

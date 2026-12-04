@@ -46,8 +46,8 @@ public class ForgetMeModel : PageModel
         }
 
         // 1) Anonymiser forfatteren (navn, e-mail, comments, proposals og evt. observationer).
-        //    Author er koblet til login-brugeren via navnet, ligesom resten af appen.
-        _activity.ForgetUser(user.UserName ?? "", KeepObservations);
+        //    Author er koblet til login-brugeren via id (Author.UserId), så en anden bruger med samme navn ikke rammes.
+        _activity.ForgetUser(user.Id, KeepObservations);
 
         // 2) Slet login-brugeren. Cascade delete fjerner også likes, roller og eksterne logins (fx GitHub).
         var result = await _userManager.DeleteAsync(user);
