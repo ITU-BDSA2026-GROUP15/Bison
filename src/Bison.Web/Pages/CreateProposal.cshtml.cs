@@ -50,7 +50,10 @@ public class CreateProposalModel : PageModel
 
         var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 
-        if (!_service.TryCreateProposal(userId, authorName, email, Text, ObservationId, taxonId))
+        // Offentligt visningsnavn uden e-mail, fx "jona" (se DisplayName). Forfatteren findes stadig via userId.
+        var displayName = Bison.Core.DisplayName.FromEmail(string.IsNullOrEmpty(email) ? authorName : email);
+
+        if (!_service.TryCreateProposal(userId, displayName, email, Text, ObservationId, taxonId))
         {
             ModelState.AddModelError(
                 string.Empty, "Enter a proposal and choose a valid taxon id.");

@@ -44,7 +44,10 @@ public class CreateCommentModel : PageModel
 
         var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 
-        if (!_service.TryCreateComment(userId, authorName, email, Text, ObservationId))
+        // Offentligt visningsnavn uden e-mail, fx "jona" (se DisplayName). Forfatteren findes stadig via userId.
+        var displayName = Bison.Core.DisplayName.FromEmail(string.IsNullOrEmpty(email) ? authorName : email);
+
+        if (!_service.TryCreateComment(userId, displayName, email, Text, ObservationId))
         {
             ModelState.AddModelError(
                 string.Empty, "Enter a comment and choose a valid observation to comment on.");

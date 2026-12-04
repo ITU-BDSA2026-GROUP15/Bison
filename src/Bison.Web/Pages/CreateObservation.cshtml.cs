@@ -61,6 +61,9 @@ public class CreateObservationModel : PageModel
 
         var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 
+        // Offentligt visningsnavn uden e-mail, fx "jona" (se DisplayName). Forfatteren findes stadig via userId.
+        var displayName = Bison.Core.DisplayName.FromEmail(string.IsNullOrEmpty(email) ? authorName : email);
+
         string? pictureUrl = null;
         string? license = null;
 
@@ -82,7 +85,7 @@ public class CreateObservationModel : PageModel
             pictureUrl = await _pictureStorage.SaveAsync(Picture);
         }
 
-        if (!_service.TryCreateObservation(userId, authorName, email, Text, TaxonId, pictureUrl, license))
+        if (!_service.TryCreateObservation(userId, displayName, email, Text, TaxonId, pictureUrl, license))
         {
             ModelState.AddModelError(
                 string.Empty, "Enter an observation and choose a valid taxon.");

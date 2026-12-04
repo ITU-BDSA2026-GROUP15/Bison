@@ -11,6 +11,7 @@ namespace Bison.Razor.Tests;
 public class LinkAuthorToUserMigrationTests
 {
     private const string MigrationBefore = "20261204085928_AddPostSoftDeleteAndOptionalAuthor";
+    private const string MigrationUnderTest = "20261204102111_LinkAuthorToUser";
 
     [Fact]
     public void LinkAuthorToUser_LinksExistingAuthorWithMatchingUserName()
@@ -34,8 +35,8 @@ public class LinkAuthorToUserMigrationTests
             INSERT INTO Authors (Name, Email) VALUES ('Roger Histand', 'roger@example.test');
             """);
 
-        // act - kør resten af migrationerne, inkl. LinkAuthorToUser.
-        migrator.Migrate();
+        // act - kør kun frem til LinkAuthorToUser (senere migrationer, fx ShortenAuthorNames, ændrer navnene).
+        migrator.Migrate(MigrationUnderTest);
 
         // assert
         var userIds = context.Authors
