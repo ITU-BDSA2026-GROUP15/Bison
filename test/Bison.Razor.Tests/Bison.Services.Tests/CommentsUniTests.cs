@@ -12,7 +12,7 @@ public class CommentsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         // create an observation we can test comments on
         var o = new Observation
@@ -30,7 +30,7 @@ public class CommentsUnitTests
 
         // act
         // try to create a comment based on the observation above
-        var comment = service.TryCreateComment(author.Name, author.Email, "COMMENT TEST", o.PostId);
+        var comment = service.TryCreateComment(author.UserId!, author.Name, author.Email, "COMMENT TEST", o.PostId);
 
         // assert
         // expect the service to return true and send a comment
@@ -52,7 +52,7 @@ public class CommentsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         // create an observation we can test comments on
         var o = new Observation
@@ -70,7 +70,7 @@ public class CommentsUnitTests
 
         // act
         // observation with id = 2 does not exist in the testing service
-        var comment = service.TryCreateComment(author.Name, author.Email, "COMMENT TEST", 2);
+        var comment = service.TryCreateComment(author.UserId!, author.Name, author.Email, "COMMENT TEST", 2);
 
         // assert
         Assert.False(comment,"Comment was not created successfully");
@@ -85,7 +85,7 @@ public class CommentsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         // create an observation we can test comments on
         var o = new Observation
@@ -103,7 +103,7 @@ public class CommentsUnitTests
 
         // act
         // leaving author empty
-        var comment = service.TryCreateComment(" ", author.Email, "COMMENT TEST", o.PostId);
+        var comment = service.TryCreateComment(author.UserId!, " ", author.Email, "COMMENT TEST", o.PostId);
 
         // assert
         Assert.False(comment,"Comment was not created successfully");
@@ -118,7 +118,7 @@ public class CommentsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         // create an observation we can test comments on
         var o = new Observation
@@ -136,7 +136,7 @@ public class CommentsUnitTests
 
         // act
         // leaving text empty
-        var comment = service.TryCreateComment(author.Name, author.Email, " ", o.PostId);
+        var comment = service.TryCreateComment(author.UserId!, author.Name, author.Email, " ", o.PostId);
 
         // assert
         Assert.False(comment,"Comment was not created successfully");
@@ -151,7 +151,7 @@ public class CommentsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         // create an observation we can test comments on
         var o = new Observation
@@ -169,7 +169,7 @@ public class CommentsUnitTests
 
         // act
         // observationId <= 0 is rejected before any lookup
-        var comment = service.TryCreateComment(author.Name, author.Email, "COMMENT TEST", o.PostId);
+        var comment = service.TryCreateComment(author.UserId!, author.Name, author.Email, "COMMENT TEST", o.PostId);
 
         // assert
         Assert.False(comment,"Comment was not created successfully");
@@ -184,7 +184,7 @@ public class CommentsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         // create an observation we can test comments on
         var o = new Observation
@@ -202,7 +202,7 @@ public class CommentsUnitTests
 
         // act
         // "Anne" is already known by the repository
-        var comment = service.TryCreateComment(author.Name, author.Email, "COMMENT TEST", o.PostId);
+        var comment = service.TryCreateComment(author.UserId!, author.Name, author.Email, "COMMENT TEST", o.PostId);
 
         // assert
         //same betyder, at det er den samme instans af objektet, som vi forventer.
@@ -221,7 +221,7 @@ public class CommentsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         // create an observation we can test comments on
         var o = new Observation
@@ -239,7 +239,7 @@ public class CommentsUnitTests
 
         // act
         // "Line" is not known by the repository
-        var comment = service.TryCreateComment("Line", "Line@test.dk", "COMMENT TEST", o.PostId);
+        var comment = service.TryCreateComment("line-id", "Line", "Line@test.dk", "COMMENT TEST", o.PostId);
 
         // assert
         Assert.True(comment,"Comment was created successfully");
@@ -247,6 +247,7 @@ public class CommentsUnitTests
         Assert.NotSame(author, c.Author);
         Assert.Equal("Line", c.Author.Name);
         Assert.Equal("Line@test.dk", c.Author.Email);
+        Assert.Equal("line-id", c.Author.UserId);
         Assert.Equal("COMMENT TEST", c.Text);
         Assert.True(repository.SaveCalled);
     }
@@ -258,7 +259,7 @@ public class CommentsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         // create an observation we can test comments on
         var o = new Observation
@@ -276,7 +277,7 @@ public class CommentsUnitTests
 
         // act
         // added white space to text
-        var comment = service.TryCreateComment(author.Name, author.Email, "COMMENT TEST       ", o.PostId);
+        var comment = service.TryCreateComment(author.UserId!, author.Name, author.Email, "COMMENT TEST       ", o.PostId);
 
         // assert
         Assert.True(comment,"Comment was created successfully");

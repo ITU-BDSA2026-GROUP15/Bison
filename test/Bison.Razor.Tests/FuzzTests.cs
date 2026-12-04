@@ -157,7 +157,7 @@ public class FuzzTests
     public Observation? GetObservationEntity(int id) =>
         _observations.FirstOrDefault(o=>o.PostId==id);
     
-    public Author? GetAuthorByName(string name) =>
+    public Author? GetAuthorByUserId(string userId) =>
             throw new NotImplementedException();
 
     public IEnumerable<ObservationDto> GetObservations(int page, string sortOrder) => _observations.Select(DtoMapper.ToObservationDto);

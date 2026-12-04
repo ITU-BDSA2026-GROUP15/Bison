@@ -39,7 +39,10 @@ public class CreateProposalModel : PageModel
         // Hent forfatteren fra den indloggede bruger.
         var authorName = User.Identity?.Name;
 
-        if (string.IsNullOrWhiteSpace(authorName))
+        // Login-brugerens id (ApplicationUser.Id). Forfatteren findes via id og ikke via navnet.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(authorName) || string.IsNullOrWhiteSpace(userId))
             return Forbid();
 
         if (!ModelState.IsValid)
@@ -47,7 +50,7 @@ public class CreateProposalModel : PageModel
 
         var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 
-        if (!_service.TryCreateProposal(authorName, email, Text, ObservationId, taxonId))
+        if (!_service.TryCreateProposal(userId, authorName, email, Text, ObservationId, taxonId))
         {
             ModelState.AddModelError(
                 string.Empty, "Enter a proposal and choose a valid taxon id.");

@@ -1,4 +1,5 @@
 using Bison.Core.Models;
+using Bison.Infrastructure.Data;
 using Bison.Infrastructure.Repositories;
 using Bison.Infrastructure.Services;
 
@@ -21,6 +22,13 @@ public class ObservationCreationIntegrationTest
         };
 
         writeContext.Taxons.Add(taxon);
+
+
+
+        // Forfatteren kobles til login-brugeren via UserId (fremmednøgle), så brugeren skal findes i databasen.
+
+
+        writeContext.Users.Add(new ApplicationUser { Id = "anne-id", UserName = "anne@example.test" });
         writeContext.SaveChanges();
 
         using var writeRepository = new PostRepository(writeContext);
@@ -31,7 +39,7 @@ public class ObservationCreationIntegrationTest
         const string observationText = "Jeg så en solsort i haven";
 
         //act - Opret en observation for en forfatter, der endnu ikke findes.
-        var created = writeService.TryCreateObservation(authorName , authorEmail, observationText,  taxon.TaxonId, null, null);
+        var created = writeService.TryCreateObservation("anne-id", authorName, authorEmail, observationText,  taxon.TaxonId, null, null);
 
         // Assert: Læs tilbage med en ny context på samme database,
         // så vi kontrollerer det, der faktisk blev gemt.

@@ -13,7 +13,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -31,7 +31,7 @@ public class ProposalsUnitTests
 
         // act
         // try to create a proposal based on the observation above
-        var proposal = service.TryCreateProposal(author.Name, author.Email, "PROPOSAL TEST", o.PostId,taxon.TaxonId);
+        var proposal = service.TryCreateProposal(author.UserId!, author.Name, author.Email, "PROPOSAL TEST", o.PostId,taxon.TaxonId);
 
         // assert
         // expect the service to return true and send a proposal
@@ -54,7 +54,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         // 999 is an invalid taxon-id
@@ -73,7 +73,7 @@ public class ProposalsUnitTests
 
         // act
         // taxonID = 999 is invalid 
-        var proposal = service.TryCreateProposal(author.Name, author.Email, "PROPOSAL TEST", o.PostId,999);
+        var proposal = service.TryCreateProposal(author.UserId!, author.Name, author.Email, "PROPOSAL TEST", o.PostId,999);
 
         // assert
         Assert.False(proposal,"Proposal was not created successfully");
@@ -89,7 +89,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -107,7 +107,7 @@ public class ProposalsUnitTests
 
         // act
         // observation withPostId= 2 does not exist in the testing service 
-        var proposal = service.TryCreateProposal(author.Name, author.Email, "PROPOSAL TEST", 2, taxon.TaxonId);
+        var proposal = service.TryCreateProposal(author.UserId!, author.Name, author.Email, "PROPOSAL TEST", 2, taxon.TaxonId);
 
         // assert
         Assert.False(proposal,"Proposal was not created successfully");
@@ -122,7 +122,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -140,7 +140,7 @@ public class ProposalsUnitTests
 
         // act
         // leaving author empty
-        var proposal = service.TryCreateProposal(" ", author.Email, "PROPOSAL TEST", o.PostId,taxon.TaxonId);
+        var proposal = service.TryCreateProposal(author.UserId!, " ", author.Email, "PROPOSAL TEST", o.PostId,taxon.TaxonId);
 
         // assert
         Assert.False(proposal,"Proposal was not created successfully");
@@ -155,7 +155,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -173,7 +173,7 @@ public class ProposalsUnitTests
 
         // act
         // leaving text empty
-        var proposal = service.TryCreateProposal(author.Name, author.Email, " ", o.PostId,taxon.TaxonId);
+        var proposal = service.TryCreateProposal(author.UserId!, author.Name, author.Email, " ", o.PostId,taxon.TaxonId);
 
         // assert
         Assert.False(proposal,"Proposal was not created successfully");
@@ -188,7 +188,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -205,7 +205,7 @@ public class ProposalsUnitTests
         var service = new ObservationService(repository);
 
         // act
-        var proposal = service.TryCreateProposal(author.Name, author.Email, "PROPOSAL TEST", o.PostId,taxon.TaxonId);
+        var proposal = service.TryCreateProposal(author.UserId!, author.Name, author.Email, "PROPOSAL TEST", o.PostId,taxon.TaxonId);
 
         // assert
         Assert.False(proposal,"Proposal was not created successfully");
@@ -220,7 +220,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = -1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -237,7 +237,7 @@ public class ProposalsUnitTests
         var service = new ObservationService(repository);
 
         // act
-        var proposal = service.TryCreateProposal(author.Name, author.Email, "PROPOSAL TEST", o.PostId,taxon.TaxonId);
+        var proposal = service.TryCreateProposal(author.UserId!, author.Name, author.Email, "PROPOSAL TEST", o.PostId,taxon.TaxonId);
 
         // assert
         Assert.False(proposal,"Proposal was not created successfully");
@@ -252,7 +252,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -269,7 +269,7 @@ public class ProposalsUnitTests
         var service = new ObservationService(repository);
 
         // act
-        var proposal = service.TryCreateProposal(author.Name, author.Email, "PROPOSAL TEST", o.PostId, taxon.TaxonId);
+        var proposal = service.TryCreateProposal(author.UserId!, author.Name, author.Email, "PROPOSAL TEST", o.PostId, taxon.TaxonId);
 
         // assert
         //same betyder, at det er den samme instans af objektet, som vi forventer.
@@ -288,7 +288,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -305,7 +305,7 @@ public class ProposalsUnitTests
         var service = new ObservationService(repository);
 
         // act
-        var proposal = service.TryCreateProposal("Line", "Line@test.dk", "PROPOSAL TEST", o.PostId,taxon.TaxonId);
+        var proposal = service.TryCreateProposal("line-id", "Line", "Line@test.dk", "PROPOSAL TEST", o.PostId,taxon.TaxonId);
 
         // assert
         //same betyder, at det er den samme instans af objektet, som vi forventer.
@@ -314,6 +314,7 @@ public class ProposalsUnitTests
         Assert.NotSame(author, p.Author);
         Assert.Equal("Line", p.Author.Name);
         Assert.Equal("Line@test.dk", p.Author.Email);
+        Assert.Equal("line-id", p.Author.UserId);
         Assert.Equal("PROPOSAL TEST", p.Text);
         Assert.True(repository.SaveCalled);
     }
@@ -325,7 +326,7 @@ public class ProposalsUnitTests
         // repository already knows taxons and authors
         // hence creting an observation with an existing taxon and author
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         
         // create an observation we can test proposals on
         var o = new Observation
@@ -343,7 +344,7 @@ public class ProposalsUnitTests
 
         // act
         // added white space to text
-        var proposal = service.TryCreateProposal(author.Name, author.Email, "PROPOSAL TEST       ", o.PostId, taxon.TaxonId);
+        var proposal = service.TryCreateProposal(author.UserId!, author.Name, author.Email, "PROPOSAL TEST       ", o.PostId, taxon.TaxonId);
 
         // assert
         Assert.True(proposal,"Proposal was created successfully");

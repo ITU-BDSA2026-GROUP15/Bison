@@ -105,7 +105,7 @@ public class ProposalTests
         public Taxon? GetTaxon(int id) =>
             throw new NotImplementedException();
 
-        public Author? GetAuthorByName(string name) =>
+        public Author? GetAuthorByUserId(string userId) =>
             throw new NotImplementedException();
 
         public IReadOnlyList<Taxon> GetTaxons() =>

@@ -15,14 +15,14 @@ public class ObservationCreationUnitTest
         //så vi kan oprette en observation med et eksisterende taxon og forfatter
 
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
 
         using var repository = new TestRepository(taxon, author);
         var service = new ObservationService(repository);
 
         //act - forsøger at oprette en observation ud fra taxon og forfatteren, som repository kender til.
 
-        var created = service.TryCreateObservation( author.Name , author.Email,"Jeg så en solsort i haven",  taxon.TaxonId, null, null);
+        var created = service.TryCreateObservation(author.UserId!, author.Name, author.Email,"Jeg så en solsort i haven",  taxon.TaxonId, null, null);
 
 
         //assert - forventer, at servicen returnerer true og sender en
@@ -45,11 +45,11 @@ public class ObservationCreationUnitTest
         //så vi kan oprette en observation med et eksisterende taxon og forfatter
 
         var taxon = new Taxon{TaxonId = 1,};
-        var author = new Author{Name = "Anne", Email = "anne@example.com"};
+        var author = new Author{Name = "Anne", Email = "anne@example.com", UserId = "anne-id"};
         using var repository = new TestRepository(taxon, author);
         var service = new ObservationService(repository);
         //act - 999 er et ukendt taxon id
-        var created = service.TryCreateObservation( author.Name , author.Email,"Jeg så en fugl",  999, null, null);
+        var created = service.TryCreateObservation(author.UserId!, author.Name, author.Email,"Jeg så en fugl",  999, null, null);
 
 
 

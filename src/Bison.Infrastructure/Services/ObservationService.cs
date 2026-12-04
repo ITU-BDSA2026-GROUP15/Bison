@@ -33,20 +33,21 @@ public interface IObservationService
     List<ObservationDto> GetFavouriteObservations(string userId);
     IReadOnlyList<Taxon> GetTaxons();
 
-    // Forsøger at gemme en observation for den angivne forfatter.
+    // Forsøger at gemme en observation for den indloggede bruger (userId = ApplicationUser.Id).
+    // authorName er det navn, der vises; forfatteren findes via userId og ikke via navnet.
     // E-mailen bruges, hvis forfatteren skal oprettes.
     // taxonId identificerer det taxon, brugeren har valgt.
     // Returnerer true, når observationen er gemt, og false,
     // hvis forfatternavnet eller teksten mangler, taxonet ikke findes,
     // eller der er et billede uden licens.
     bool TryCreateObservation(
-        string authorName, string email, string text, int taxonId,  string? pictureUrl, string? license);
+        string userId, string authorName, string email, string text, int taxonId,  string? pictureUrl, string? license);
 
     bool TryCreateComment(
-        string authorName, string email, string text, int observationID);
+        string userId, string authorName, string email, string text, int observationID);
 
     bool TryCreateProposal(
-        string authorName, string email, string text, int observationId, int taxonId);
+        string userId, string authorName, string email, string text, int observationId, int taxonId);
 
     Task AddLikeStatusesAsync(
         List<ObservationDto> observations,
@@ -138,11 +139,11 @@ public async Task<bool> SetLikeAsync(
 }
     
     public bool TryCreateObservation(
-        string authorName, string email, string text, int taxonId, string? pictureUrl, string? license)
+        string userId, string authorName, string email, string text, int taxonId, string? pictureUrl, string? license)
     {
         // En observation skal have en forfatter og en tekst.
         // IsNullOrWhiteSpace fanger også tekst, der kun består af mellemrum.
-        if (string.IsNullOrWhiteSpace(authorName) ||
+        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(authorName) ||
             string.IsNullOrWhiteSpace(text))
         {
             return false;
@@ -158,13 +159,14 @@ public async Task<bool> SetLikeAsync(
         if (taxon is null)
             return false;
 
-        // Genbrug forfatteren, hvis vedkommende allerede findes.
+        // Genbrug forfatteren, hvis login-brugeren (userId) allerede har en.
         // Operatoren ?? opretter kun en ny Author, når opslaget giver null.
         // E-mailen bruges til at udfylde den nye forfatters oplysninger.
-        var author = _repo.GetAuthorByName(authorName) ?? new Author
+        var author = _repo.GetAuthorByUserId(userId) ?? new Author
         {
             Name = authorName,
-            Email = email
+            Email = email,
+            UserId = userId
         };
 
         // Knyt observationen til forfatteren og det valgte taxon.
@@ -193,11 +195,11 @@ public async Task<bool> SetLikeAsync(
     }
 
     public bool TryCreateComment(
-        string authorName, string email, string text, int observationId)
+        string userId, string authorName, string email, string text, int observationId)
     {
         // En kommentar skal have en forfatter, en tekst og et id der knytter den til en obs.
         // IsNullOrWhiteSpace fanger også tekst, der kun består af mellemrum.
-        if (string.IsNullOrWhiteSpace(authorName) ||
+        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(authorName) ||
             string.IsNullOrWhiteSpace(text) || observationId <= 0) // 0 er svarende til null for int
         {
             return false;
@@ -209,13 +211,14 @@ public async Task<bool> SetLikeAsync(
         if (obs is null)
             return false;
 
-        // Genbrug forfatteren, hvis vedkommende allerede findes.
+        // Genbrug forfatteren, hvis login-brugeren (userId) allerede har en.
         // Operatoren ?? opretter kun en ny Author, når opslaget giver null.
         // E-mailen bruges til at udfylde den nye forfatters oplysninger.
-        var author = _repo.GetAuthorByName(authorName) ?? new Author
+        var author = _repo.GetAuthorByUserId(userId) ?? new Author
         {
             Name = authorName,
-            Email = email
+            Email = email,
+            UserId = userId
         };
 
         // Knyt kommentaren til forfatteren og den valgte observation.
@@ -242,11 +245,11 @@ public async Task<bool> SetLikeAsync(
     }
 
     public bool TryCreateProposal(
-        string authorName, string email, string text, int observationId, int taxonId)
+        string userId, string authorName, string email, string text, int observationId, int taxonId)
     {
         // En proposal skal have en forfatter, et id der knytter den til en obs, samt et taxon id.
         // IsNullOrWhiteSpace fanger også tekst, der kun består af mellemrum.
-        if (string.IsNullOrWhiteSpace(authorName) || string.IsNullOrWhiteSpace(text) ||
+        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(authorName) || string.IsNullOrWhiteSpace(text) ||
             observationId <= 0 || taxonId <= 0) // 0 er svarende til null for int
         {
             return false;
@@ -262,13 +265,14 @@ public async Task<bool> SetLikeAsync(
         if (obs is null)
             return false;
 
-        // Genbrug forfatteren, hvis vedkommende allerede findes.
+        // Genbrug forfatteren, hvis login-brugeren (userId) allerede har en.
         // Operatoren ?? opretter kun en ny Author, når opslaget giver null.
         // E-mailen bruges til at udfylde den nye forfatters oplysninger.
-        var author = _repo.GetAuthorByName(authorName) ?? new Author
+        var author = _repo.GetAuthorByUserId(userId) ?? new Author
         {
             Name = authorName,
-            Email = email
+            Email = email,
+            UserId = userId
         };
 
         // Knyt proposal til forfatteren og den valgte observation.

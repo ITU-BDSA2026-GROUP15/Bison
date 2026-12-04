@@ -50,7 +50,10 @@ public class CreateObservationModel : PageModel
         // Hent forfatteren fra den indloggede bruger.
         var authorName = User.Identity?.Name;
 
-        if (string.IsNullOrWhiteSpace(authorName))
+        // Login-brugerens id (ApplicationUser.Id). Forfatteren findes via id og ikke via navnet.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(authorName) || string.IsNullOrWhiteSpace(userId))
             return Forbid();
 
         if (!ModelState.IsValid)
@@ -79,7 +82,7 @@ public class CreateObservationModel : PageModel
             pictureUrl = await _pictureStorage.SaveAsync(Picture);
         }
 
-        if (!_service.TryCreateObservation(authorName, email, Text, TaxonId, pictureUrl, license))
+        if (!_service.TryCreateObservation(userId, authorName, email, Text, TaxonId, pictureUrl, license))
         {
             ModelState.AddModelError(
                 string.Empty, "Enter an observation and choose a valid taxon.");

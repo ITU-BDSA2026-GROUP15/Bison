@@ -33,7 +33,10 @@ public class CreateCommentModel : PageModel
         // Hent forfatteren fra den indloggede bruger.
         var authorName = User.Identity?.Name;
 
-        if (string.IsNullOrWhiteSpace(authorName))
+        // Login-brugerens id (ApplicationUser.Id). Forfatteren findes via id og ikke via navnet.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(authorName) || string.IsNullOrWhiteSpace(userId))
             return Forbid();
 
         if (!ModelState.IsValid)
@@ -41,7 +44,7 @@ public class CreateCommentModel : PageModel
 
         var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 
-        if (!_service.TryCreateComment(authorName, email, Text, ObservationId))
+        if (!_service.TryCreateComment(userId, authorName, email, Text, ObservationId))
         {
             ModelState.AddModelError(
                 string.Empty, "Enter a comment and choose a valid observation to comment on.");

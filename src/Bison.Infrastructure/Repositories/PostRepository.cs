@@ -261,9 +261,9 @@ namespace Bison.Infrastructure.Repositories
         }
 
 
-        public Author? GetAuthorByName(string name)
+        public Author? GetAuthorByUserId(string userId)
         {
-            return _context.Authors.FirstOrDefault(author => author.Name == name);
+            return _context.Authors.FirstOrDefault(author => author.UserId == userId);
         }
 
         public IReadOnlyList<Taxon> GetTaxons()

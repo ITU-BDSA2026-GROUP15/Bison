@@ -33,10 +33,10 @@ internal sealed class TestRepository : IPostRepository
             return id == _taxon.TaxonId ? _taxon : null;
         }
 
-        public Author? GetAuthorByName(string name)
+        public Author? GetAuthorByUserId(string userId)
         {
-            // Returnerer forfatteren, hvis navnet matcher.
-            return name == _author.Name ? _author : null;
+            // Returnerer forfatteren, hvis login-id matcher.
+            return userId == _author.UserId ? _author : null;
         }
 
         public Task<Dictionary<int, (int LikeCount, bool IsLikedByCurrentUser)>>
