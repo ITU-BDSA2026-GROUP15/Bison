@@ -15,6 +15,9 @@
 
 @* method="post" + Razor Pages giver automatisk et antiforgery-token, så andre sider ikke kan sende formularen på brugerens vegne. *@
 <form method="post">
+    @* Viser fejl, hvis sletningen af login-brugeren mislykkes. *@
+    <div asp-validation-summary="ModelOnly"></div>
+
     <p>Would you like to keep your observations online?</p>
 
     @* De to radioknapper binder til KeepObservations (true/false). *@
