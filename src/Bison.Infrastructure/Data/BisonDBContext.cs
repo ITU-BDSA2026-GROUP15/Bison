@@ -40,7 +40,14 @@ namespace Bison.Infrastructure.Data
             modelBuilder.Entity<Post>()
                 .HasOne(p => p.Author) //Each post has one related thing accessed by the Author, aka one-to-one
                 .WithMany(a => a.Posts) //Each Author has a related thing to a collection of posts, aka one-to-many
-                .HasForeignKey(p => p.AuthorId); //Using author as a navigation property
+                .HasForeignKey(p => p.AuthorId) //Using author as a navigation property
+                .IsRequired(false) // En post kan eksistere uden forfatter ("deleted user").
+                .OnDelete(DeleteBehavior.SetNull); // Slettes en Author, kobles posts fra i stedet for at blive slettet.
+
+            // Global query filter (Lock 12.4.4): soft-deletede posts bliver aldrig hentet,
+            // medmindre man eksplicit skriver .IgnoreQueryFilters().
+            modelBuilder.Entity<Post>()
+                .HasQueryFilter(p => !p.IsDeleted);
 
 
             //Taxon to Taxon relationship
@@ -82,6 +89,10 @@ namespace Bison.Infrastructure.Data
            likes.HasOne(like=>like.Observation)
            .WithMany(o=> o.likes)
            .HasForeignKey(like => like.ObservationId);
+
+           // Matcher query filteret på Post: likes på en soft-deletet observation skal heller ikke hentes.
+           // Uden dette advarer EF Core, fordi en like ellers kunne pege på en "usynlig" observation.
+           likes.HasQueryFilter(like => !like.Observation.IsDeleted);
 
 
           //userId points to one user:
