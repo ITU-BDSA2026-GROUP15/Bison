@@ -1,0 +1,35 @@
+@page
+@model Bison.Web.Pages.ForgetMeModel
+@{
+    ViewData["Title"] = "Forget me";
+    Layout = "Shared/_Layout";
+}
+
+<h2>Forget me</h2>
+
+<p>
+    All information about you will be deleted: your name, your email, your login,
+    your comments and your proposals. You will be logged out afterwards.
+    This cannot be undone.
+</p>
+
+@* method="post" + Razor Pages giver automatisk et antiforgery-token, så andre sider ikke kan sende formularen på brugerens vegne. *@
+<form method="post">
+    @* Viser fejl, hvis sletningen af login-brugeren mislykkes. *@
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <p>Would you like to keep your observations online?</p>
+
+    @* De to radioknapper binder til KeepObservations (true/false). *@
+    <div>
+        <input type="radio" id="keep-false" asp-for="KeepObservations" value="false" />
+        <label for="keep-false">No, delete my observations</label>
+    </div>
+    <div>
+        <input type="radio" id="keep-true" asp-for="KeepObservations" value="true" />
+        <label for="keep-true">Yes, keep my observations online as "deleted user"</label>
+    </div>
+
+    <button type="submit" class="danger">Forget me!</button>
+    <a asp-page="/AboutMe">Cancel</a>
+</form>
