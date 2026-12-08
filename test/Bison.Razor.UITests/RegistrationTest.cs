@@ -8,58 +8,70 @@ namespace Bison.Razor.UITests;
 
 public class RegistrationTest : BisonPageTest
 {
+    //This test below verifies that a new user can register and then sign in again
+    // with the same email and password after clearing the browser cookies.
     [Test]
     public async Task RegisteredUserCanLogInAgainAfterRegistration()
     {
         // Arrange
+
+        // Use a unique email so the test can run repeatedly without reusing an existing account.
         var email = $"test-{Guid.NewGuid():N}@example.com";
 
         const String password = "RegistrationTest1234";
 
+        // The logout button contains the user's email, so it confirms which account is signed in.
         var logoutButton = Page.GetByRole(AriaRole.Button, new()
         {
-            Name = $"Logout[{email}]",
-         
+            Name = $"Logout [{email}]",
             Exact = true
-
         });
         // Act
 
         await Page.GotoAsync("/Identity/Account/Register");
         await Page.GetByLabel("Email").FillAsync(email);
-        await Page.GetByLabel("Password").FillAsync(password);
+        await Page.GetByLabel("Password", new()
+        {
+            Exact = true
+        }
+        
+        ).FillAsync(password);
         await Page.GetByLabel("Confirm password").FillAsync(password);
     
         await Page.GetByRole(AriaRole.Button, new() 
         {   
-            Name = $"Logout[{email}]",
+            Name = "Register",
             Exact = true 
 
         }).ClickAsync();
 
+        // Confirm that registering also signs the new user in.
         await Expect(logoutButton).ToBeVisibleAsync();
+
+        // Clear the session cookie so the user has to sign in again with the saved credentials.
         await Page.Context.ClearCookiesAsync();
 
-        await Page.GoToAsync("/Identity/Account/Login");
+        await Page.GotoAsync("/Identity/Account/Login");
         await Expect(logoutButton).ToHaveCountAsync(0);
-        await Page.GetByLabel("Email").FillAsync("email", new()
+        await Page.GetByLabel("Email", new()
         {
             Exact = true, 
 
         }).FillAsync(email);
-        await Page.GetByLabel("Password").FillAsync("password", new()
+        await Page.GetByLabel("Password", new()
         {
-            exact = true,
+            Exact = true,
 
         }).FillAsync(password);
 
         await Page.GetByRole(AriaRole.Button, new()
         {
-            Name = $"Log in",
+            Name = "Log in",
             Exact = true
         }).ClickAsync();
 
-        await LogoutButton.ToBeVisibleAsync();
+        // Confirm that the same account can sign in again after the original session was cleared.
+        await Expect(logoutButton).ToBeVisibleAsync();
 
     }
     
