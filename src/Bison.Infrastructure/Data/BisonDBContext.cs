@@ -11,12 +11,12 @@ namespace Bison.Infrastructure.Data
         {
         }
 
-        public DbSet<Post> Posts { get; set; } = null;
-        public DbSet<Observation> Observations { get; set; } = null;
-        public DbSet<Comment> Comments { get; set; } = null;
-        public DbSet<Proposal> Proposals { get; set; } = null;
-        public DbSet<Author> Authors { get; set; } = null;
-        public DbSet<Taxon> Taxons { get; set; } = null;
+        public DbSet<Post> Posts => Set<Post>();
+        public DbSet<Observation> Observations => Set<Observation>();
+        public DbSet<Comment> Comments => Set<Comment>();
+        public DbSet<Proposal> Proposals => Set<Proposal>();
+        public DbSet<Author> Authors => Set<Author>();
+        public DbSet<Taxon> Taxons => Set<Taxon>();
 
         //Giver adgang til at hente, tilføje og fjerne likes via EF Core.
         public DbSet<ObservationLike> ObservationLikes => Set<ObservationLike>();
