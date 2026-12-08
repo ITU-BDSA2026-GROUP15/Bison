@@ -244,6 +244,7 @@ public class CommentsUnitTests
         // assert
         Assert.True(comment,"Comment was created successfully");
         var c = Assert.IsType<Comment>(repository.InsertedPost);
+        Assert.NotNull(c.Author);
         Assert.NotSame(author, c.Author);
         Assert.Equal("Line", c.Author.Name);
         Assert.Equal("Line@test.dk", c.Author.Email);

@@ -311,6 +311,7 @@ public class ProposalsUnitTests
         //same betyder, at det er den samme instans af objektet, som vi forventer.
         Assert.True(proposal,"Proposal was created successfully");
         var p = Assert.IsType<Proposal>(repository.InsertedPost);
+        Assert.NotNull(p.Author);
         Assert.NotSame(author, p.Author);
         Assert.Equal("Line", p.Author.Name);
         Assert.Equal("Line@test.dk", p.Author.Email);
