@@ -74,7 +74,7 @@ namespace Bison.Infrastructure.Repositories
             return _context.Posts.OfType<Observation>()
                 .Include(o => o.Author)
                 .Include(o => o.Taxon)
-                .Where(o => o.Author.Name == author)
+                .Where(o => o.Author != null && o.Author.Name == author)
                 .OrderByDescending(o=> o.TimeStamp)
                 .ThenByDescending(o => o.PostId)
                 .Skip(offset)
@@ -110,7 +110,7 @@ namespace Bison.Infrastructure.Repositories
 
         public void DeletePost(int id)
         {
-            Post post = _context.Posts.Find(id);
+            Post? post = _context.Posts.Find(id);
             if ( post != null)
             {
                 _context.Posts.Remove(post);
