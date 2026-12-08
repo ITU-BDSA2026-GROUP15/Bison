@@ -31,7 +31,7 @@ namespace Bison.Infrastructure.Repositories
         //read
 
 
-        public Post GetPost(int id)
+        public Post? GetPost(int id)
         {
             return _context.Posts.Find(id);
         }

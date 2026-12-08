@@ -46,7 +46,7 @@ namespace Bison.Infrastructure.Repositories
 
     
        //read -> retuans a single post
-        Post GetPost(int id);
+        Post? GetPost(int id);
        List<Observation> GetAllObservations();
 
     }
