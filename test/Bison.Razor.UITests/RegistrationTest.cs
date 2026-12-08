@@ -16,6 +16,7 @@ public class RegistrationTest : BisonPageTest
         // Arrange
 
         // Use a unique email so the test can run repeatedly without reusing an existing account.
+        // Create unique credentials for the test user.
         var email = $"test-{Guid.NewGuid():N}@example.com";
 
         const String password = "RegistrationTest1234";
@@ -28,6 +29,7 @@ public class RegistrationTest : BisonPageTest
         });
         // Act
 
+        // Open the registration page and fill in the form.
         await Page.GotoAsync("/Identity/Account/Register");
         await Page.GetByLabel("Email").FillAsync(email);
         await Page.GetByLabel("Password", new()
@@ -37,7 +39,8 @@ public class RegistrationTest : BisonPageTest
         
         ).FillAsync(password);
         await Page.GetByLabel("Confirm password").FillAsync(password);
-    
+        
+        // Submit the form to create the account.
         await Page.GetByRole(AriaRole.Button, new() 
         {   
             Name = "Register",
@@ -51,6 +54,7 @@ public class RegistrationTest : BisonPageTest
         // Clear the session cookie so the user has to sign in again with the saved credentials.
         await Page.Context.ClearCookiesAsync();
 
+        // Open the login page and enter the same email and password.
         await Page.GotoAsync("/Identity/Account/Login");
         await Expect(logoutButton).ToHaveCountAsync(0);
         await Page.GetByLabel("Email", new()
@@ -64,6 +68,7 @@ public class RegistrationTest : BisonPageTest
 
         }).FillAsync(password);
 
+        // Submit the login form.
         await Page.GetByRole(AriaRole.Button, new()
         {
             Name = "Log in",
