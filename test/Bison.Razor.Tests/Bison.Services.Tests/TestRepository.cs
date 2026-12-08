@@ -1,7 +1,6 @@
 using Bison.Core.Models;
 using Bison.Core.ModelsDTO;
 using Bison.Infrastructure.Repositories;
-using Bison.Core.ModelsDTO;
 using System.Linq;
 
 namespace Bison.Razor.Tests;
