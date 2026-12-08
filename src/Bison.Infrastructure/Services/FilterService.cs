@@ -43,7 +43,7 @@ public class FilterService : IFilterService
         var result = DafnyWrapper.Wrap.Filter(dafnyRoot, input);
 
        
-        var filteredObservations = result.Elements
+        var filteredObservations = result.CloneAsArray()
             .Select(daf => daf.Observation);
 
         //unwrapping from dafnyObservation to Observation and convert to ViewModel
