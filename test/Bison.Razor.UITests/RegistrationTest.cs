@@ -4,3 +4,66 @@ using Microsoft.Playwright;
 
 
 namespace Bison.Razor.UITests;
+
+
+public class RegistrationTest : BisonPageTest
+{
+    [Test]
+    public async Task RegisteredUserCanLogInAgainAfterRegistration()
+    {
+        // Arrange
+        var email = $"test-{Guid.NewGuid():N}@example.com";
+
+        const String password = "RegistrationTest1234";
+
+        var logoutButton = Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = $"Logout[{email}]",
+         
+            Exact = true
+
+        });
+        // Act
+
+        await Page.GotoAsync("/Identity/Account/Register");
+        await Page.GetByLabel("Email").FillAsync(email);
+        await Page.GetByLabel("Password").FillAsync(password);
+        await Page.GetByLabel("Confirm password").FillAsync(password);
+    
+        await Page.GetByRole(AriaRole.Button, new() 
+        {   
+            Name = $"Logout[{email}]",
+            Exact = true 
+
+        }).ClickAsync();
+
+        await Expect(logoutButton).ToBeVisibleAsync();
+        await Page.Context.ClearCookiesAsync();
+
+        await Page.GoToAsync("/Identity/Account/Login");
+        await Expect(logoutButton).ToHaveCountAsync(0);
+        await Page.GetByLabel("Email").FillAsync("email", new()
+        {
+            Exact = true, 
+
+        }).FillAsync(email);
+        await Page.GetByLabel("Password").FillAsync("password", new()
+        {
+            exact = true,
+
+        }).FillAsync(password);
+
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = $"Log in",
+            Exact = true
+        }).ClickAsync();
+
+        await LogoutButton.ToBeVisibleAsync();
+
+    }
+    
+
+
+
+}
