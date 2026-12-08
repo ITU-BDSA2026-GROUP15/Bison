@@ -23,17 +23,16 @@ Works a looot better in Chrome especially with authentication
 The filtering logic is verified in Dafny (`src/Bison.Infrastructure/Dafny/`) and compiled to C#.
 `Wrapper.cs` is **generated**, so do not edit it by hand. Change the `.dfy` files and regenerate instead.
 
-**Requirements:** Dafny 4.x (`dotnet tool install --global dafny`) and .NET.
-
+**Requirements:** Dafny 4.11.0 (`dotnet tool install --global dafny --version 4.11.0`) and .NET.
 **Steps:**
 
 1. Go to the Dafny folder:
 ```
    cd src/Bison.Infrastructure/Dafny
 ```
-2. Generate the C# code (includes the Dafny runtime):
+2. Generate the C# wrapper. The project uses the `DafnyRuntime` NuGet package
 ```
-   dafny translate cs --include-runtime Wrapper.dfy --output ../DafnyWrapper/Wrapper.cs
+   dafny translate cs --no-verify Wrapper.dfy --output ../DafnyWrapper/Wrapper.cs
 ```
 3. Check the  `Wrapper.cs` is in `src/Bison.Infrastructure/DafnyWrapper/` with the newly generated file.
 4. Build the project.

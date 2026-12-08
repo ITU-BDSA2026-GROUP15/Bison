@@ -146,7 +146,7 @@ public class FuzzTests
 
     public IEnumerable<ObservationDto> GetObservationsByAuthor(string author, int page) =>
             _observations
-                .Where(o => o.Author.Name == author)
+                .Where(o => o.Author != null && o.Author.Name == author)
                 .Select(DtoMapper.ToObservationDto);
 
     public IEnumerable<ProposalDto> GetProposals(int observationId) =>
