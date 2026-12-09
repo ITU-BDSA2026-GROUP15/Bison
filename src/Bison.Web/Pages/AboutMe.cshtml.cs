@@ -31,8 +31,12 @@ public class AboutMeModel : PageModel
     {
         //name is not guarenteed unique, and therefore we need to use userId
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId))
-            return Challenge();
+       
+        if (!int.TryParse(userId, out var authorId))
+            {
+                _logger.LogError("Authenticated user without valid NameIdentifier claim");
+                return Forbid();
+            }
 
         // Hent forfatteren fra den indloggede bruger.
         Name = User.Identity?.Name ?? "";
