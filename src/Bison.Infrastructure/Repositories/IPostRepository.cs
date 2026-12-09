@@ -1,3 +1,4 @@
+using System.Net;
 using Bison.Core.Models;
 using Bison.Core.ModelsDTO;
 
@@ -23,7 +24,9 @@ namespace Bison.Infrastructure.Repositories
         Observation? GetObservationEntity(int id);
         Taxon? GetTaxon(int id);
         // Finder den forfatter, der svarer til brugerens login-navn.
-        Author? GetAuthorByName (string name);
+        //Author? GetAuthorByName (string name);
+
+        Author? GetAuthorByEmail(string email);
         IReadOnlyList<Taxon>GetTaxons();
 
 

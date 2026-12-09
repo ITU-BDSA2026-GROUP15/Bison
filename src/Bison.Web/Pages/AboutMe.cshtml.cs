@@ -27,24 +27,18 @@ public class AboutMeModel : PageModel
         _activity = activity;
     }
 
-    public IActionResult OnGet()
-    {
-        //name is not guarenteed unique, and therefore we need to use userId
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-       
-        var user = userId == null ? null : await _userManager.FindByIdAsync(userId);
-        if (user == null)
-            return Forbid();
+public IActionResult OnGet()
+{
+    Name = User.Identity?.Name ?? "";
+    Email = User.FindFirstValue(ClaimTypes.Email) ?? "";
 
-        // Hent forfatteren fra den indloggede bruger.
-        Name = User.Identity?.Name ?? "";
+    if (string.IsNullOrEmpty(Email))
+        return Forbid();
 
-        Email = User.FindFirstValue(ClaimTypes.Email) ?? "";
+    Observations = _activity.GetObservationsByEmail(Email);
+    Comments = _activity.GetCommentsByEmail(Email);
+    Proposals = _activity.GetProposalsByEmail(Email);
 
-        Observations = _activity.GetObservationsFromAuthor(Name);
-        Comments = _activity.GetCommentsFromAuthor(Name);
-        Proposals = _activity.GetProposalsFromAuthor(Name);
-
-        return Page();
-    }
+    return Page();
+}
 }

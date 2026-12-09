@@ -266,6 +266,11 @@ namespace Bison.Infrastructure.Repositories
             return _context.Authors.FirstOrDefault(author => author.Name == name);
         }
 
+         public Author? GetAuthorByEmail(string email)
+        {
+            return _context.Authors.FirstOrDefault(author => author.Email == email);
+        }
+
         public IReadOnlyList<Taxon> GetTaxons()
         {
             // Formularen skal kun læse taxonerne, så EF behøver ikke spore dem.
