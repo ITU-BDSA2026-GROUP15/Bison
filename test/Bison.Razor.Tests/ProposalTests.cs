@@ -108,6 +108,9 @@ public class ProposalTests
         public Author? GetAuthorByName(string name) =>
             throw new NotImplementedException();
 
+        public Author? GetAuthorByEmail(string email) =>
+            throw new NotImplementedException();
+
         public IReadOnlyList<Taxon> GetTaxons() =>
             throw new NotImplementedException();
 
