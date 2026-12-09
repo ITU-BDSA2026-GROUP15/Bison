@@ -60,7 +60,7 @@ public class UserActivityServiceTests : IDisposable
         {
             AddObservation(context, NewAuthor("Line", "Line1@test.dk"), "fra Line1");
             AddObservation(context, NewAuthor("Line", "Line2@test.dk"), "fra Line2");
-            _context.SaveChanges();
+            context.SaveChanges();
             context.SaveChanges();
         }
 
@@ -78,10 +78,10 @@ public class UserActivityServiceTests : IDisposable
         using (var context = _db.CreateContext())
         {
             // Kommentarerne skal høre til en observation, skrevet af en tredje forfatter.
-            var obs = AddObservation(ctx, NewAuthor("Julemanden", "julemanden@test.dk"), "Jeg så 10 rensdyr flyve væk");
+            var obs = AddObservation(context, NewAuthor("Julemanden", "julemanden@test.dk"), "Jeg så 10 rensdyr flyve væk");
             AddComment(context, NewAuthor("Line", "line1@test.dk"), obs, "fra Line1");
             AddComment(context, NewAuthor("Line", "line2@test.dk"), obs, "fra Line2");
-            ctx.SaveChanges();
+            context.SaveChanges();
         }
 
         using var testCtx = _db.CreateContext();
@@ -96,7 +96,7 @@ public class UserActivityServiceTests : IDisposable
     {
         using (var context = _db.CreateContext())
         {
-            var obs = AddObservation(ctx, NewAuthor("Julemanden", "Julemanden@test.dk"), "Jeg så 10 rensdyr flyve væk");
+            var obs = AddObservation(context, NewAuthor("Julemanden", "Julemanden@test.dk"), "Jeg så 10 rensdyr flyve væk");
             AddProposal(context, NewAuthor("Line", "line1@test.dk"), obs, "fra Line1");
             AddProposal(context, NewAuthor("Line", "line2@test.dk"), obs, "fra Line2");
             context.SaveChanges();
