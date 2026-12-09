@@ -16,7 +16,7 @@ public interface IUserActivityService
     // "Forget me!": anonymiserer alle data om forfatteren.
     // keepObservations = true: observationerne bliver online, men vises som "deleted user".
     // keepObservations = false: observationerne soft-deletes også.
-    void ForgetUser(string author, bool keepObservations);
+    void ForgetUser(string email, bool keepObservations);
 }
 
 public class UserActivityService : IUserActivityService
@@ -56,7 +56,7 @@ public class UserActivityService : IUserActivityService
             .Select(DtoMapper.ToProposalDto)
             .ToList();
 
-    public void ForgetUser(string author, bool keepObservations)
+    public void ForgetUser(string email, bool keepObservations)
     {
         var authorEntity = _context.Authors.FirstOrDefault(a => a.Name == author);
 
