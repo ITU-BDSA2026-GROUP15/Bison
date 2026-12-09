@@ -27,8 +27,13 @@ public class AboutMeModel : PageModel
         _activity = activity;
     }
 
-    public void OnGet()
+    public IActionResult OnGet()
     {
+        //name is not guarenteed unique, and therefore we need to use userId
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Challenge();
+
         // Hent forfatteren fra den indloggede bruger.
         Name = User.Identity?.Name ?? "";
 
@@ -37,5 +42,7 @@ public class AboutMeModel : PageModel
         Observations = _activity.GetObservationsFromAuthor(Name);
         Comments = _activity.GetCommentsFromAuthor(Name);
         Proposals = _activity.GetProposalsFromAuthor(Name);
+
+        return page;
     }
 }
