@@ -161,7 +161,7 @@ public async Task<bool> SetLikeAsync(
         // Genbrug forfatteren, hvis vedkommende allerede findes.
         // Operatoren ?? opretter kun en ny Author, når opslaget giver null.
         // E-mailen bruges til at udfylde den nye forfatters oplysninger.
-        var author = _repo.GetAuthorByName(authorName) ?? new Author
+        var author = _repo.GetAuthorByName(email) ?? new Author
         {
             Name = authorName,
             Email = email

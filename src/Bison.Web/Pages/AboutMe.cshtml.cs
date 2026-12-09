@@ -32,11 +32,9 @@ public class AboutMeModel : PageModel
         //name is not guarenteed unique, and therefore we need to use userId
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
        
-        if (!int.TryParse(userId, out var authorId))
-            {
-                _logger.LogError("Authenticated user without valid NameIdentifier claim");
-                return Forbid();
-            }
+        var user = userId == null ? null : await _userManager.FindByIdAsync(userId);
+        if (user == null)
+            return Forbid();
 
         // Hent forfatteren fra den indloggede bruger.
         Name = User.Identity?.Name ?? "";
@@ -47,6 +45,6 @@ public class AboutMeModel : PageModel
         Comments = _activity.GetCommentsFromAuthor(Name);
         Proposals = _activity.GetProposalsFromAuthor(Name);
 
-        return page;
+        return Page();
     }
 }
