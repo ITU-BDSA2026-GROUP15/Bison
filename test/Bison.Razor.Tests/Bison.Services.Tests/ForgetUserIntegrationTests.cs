@@ -40,10 +40,10 @@ public class ForgetUserIntegrationTests
     }
 
     // Kører ForgetUser i sin egen context, så vi bagefter læser frisk fra databasen.
-    private static void Forget(InMemoryDb db, string author, bool keepObservations)
+    private static void Forget(InMemoryDb db, string email, bool keepObservations)
     {
         using var context = db.CreateContext();
-        new UserActivityService(context).ForgetUser(author, keepObservations);
+        new UserActivityService(context).ForgetUser(email, keepObservations);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class ForgetUserIntegrationTests
         using (var context = db.CreateContext()) Seed(context);
 
         // act
-        Forget(db, "Johan", keepObservations: true);
+        Forget(db, "johan@example.test", keepObservations: true);
 
         // assert
         using var assertContext = db.CreateContext();
@@ -78,7 +78,7 @@ public class ForgetUserIntegrationTests
         using (var context = db.CreateContext()) Seed(context);
 
         // act
-        Forget(db, "Johan", keepObservations: false);
+        Forget(db, "johan@example.test", keepObservations: false);
 
         // assert - query filteret skjuler de soft-deletede posts.
         using var assertContext = db.CreateContext();
@@ -103,7 +103,7 @@ public class ForgetUserIntegrationTests
         using (var context = db.CreateContext()) Seed(context);
 
         // act
-        Forget(db, "Johan", keepObservations);
+        Forget(db, "johan@example.test", keepObservations);
 
         // assert
         using var assertContext = db.CreateContext();
@@ -131,6 +131,44 @@ public class ForgetUserIntegrationTests
         Forget(db, "Ukendt", keepObservations: false);
 
         // assert
+        using var assertContext = db.CreateContext();
+        Assert.Equal(2, assertContext.Authors.Count());
+        Assert.Equal(5, assertContext.Posts.Count());
+    }
+
+    [Fact]
+    public void ForgetUser_TwoAuthorsSameName_OnlyRemovesTheOneWithThatEmail()
+    {
+        // arrange: to "Line" med forskellig e-mail, hver med en observation
+        using var db = new InMemoryDb();
+        using (var context = db.CreateContext())
+        {
+            var taxon = new Taxon { dwc_TaxonID = "test-taxon", VernacularName = "Testfugl" };
+            context.Observations.AddRange(
+                new Observation { Author = new Author { Name = "Line", Email = "line1@test.dk" }, Taxon = taxon, Text = "fra Line1", TimeStamp = new DateTime(2026, 1, 1) },
+                new Observation { Author = new Author { Name = "Line", Email = "line2@test.dk" }, Taxon = taxon, Text = "fra Line2", TimeStamp = new DateTime(2026, 1, 2) });
+            context.SaveChanges();
+        }
+
+        // act
+        Forget(db, "line1@test.dk", keepObservations: false);
+
+        // assert: kun Line2 er tilbage, og hendes observation er urørt
+        using var assertContext = db.CreateContext();
+        var remaining = Assert.Single(assertContext.Authors.ToList());
+        Assert.Equal("line2@test.dk", remaining.Email);
+        Assert.Contains(assertContext.Observations, o => o.Text == "fra Line2");
+        Assert.DoesNotContain(assertContext.Observations, o => o.Text == "fra Line1");
+    }
+
+    [Fact]
+    public void ForgetUser_EmptyEmail_ChangesNothing()
+    {
+        using var db = new InMemoryDb();
+        using (var context = db.CreateContext()) Seed(context);
+
+        Forget(db, "", keepObservations: false);
+
         using var assertContext = db.CreateContext();
         Assert.Equal(2, assertContext.Authors.Count());
         Assert.Equal(5, assertContext.Posts.Count());
