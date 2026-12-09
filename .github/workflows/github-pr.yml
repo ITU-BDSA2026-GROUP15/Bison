@@ -3,8 +3,9 @@
 name: github pull requests
 
 on:
-  - pull_request_target #runs when a pull_request opens or synchronizes
-
+  pull_request:
+    branches: [ main ]
+    
 permissions:
             contents: read #allowed to read repo contents and figure out what parts have changed
             pull-requests: write #allowed to apply labels to the pull request
