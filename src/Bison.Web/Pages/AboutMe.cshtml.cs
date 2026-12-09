@@ -3,6 +3,9 @@ using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Core.ModelsDTO;
+using System.IO.Compression;   // ZipArchive, ZipArchiveMode
+using System.Text.Json;        // JsonSerializer
+using Microsoft.AspNetCore.Mvc; // IActionResult
 
 namespace Bison.Web.Pages;
 

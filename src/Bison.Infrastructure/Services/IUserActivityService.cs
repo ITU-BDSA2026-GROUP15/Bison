@@ -32,7 +32,8 @@ public class UserActivityService : IUserActivityService
     => _context.Posts.OfType<Observation>()
         .Include(o => o.Author)
         .Include(o => o.Taxon)
-        .Where(o => o.Author != null && o.Author.Email == email)        .OrderByDescending(o => o.TimeStamp)
+        .Where(o => o.Author != null && o.Author.Email == email)        
+        .OrderByDescending(o => o.TimeStamp)
         .ThenByDescending(o => o.PostId)
         .AsEnumerable()
         .Select(DtoMapper.ToObservationDto)
@@ -58,7 +59,7 @@ public class UserActivityService : IUserActivityService
 
     public void ForgetUser(string email, bool keepObservations)
     {
-        var authorEntity = _context.Authors.FirstOrDefault(a => a.Name == author);
+        var authorEntity = _context.Authors.FirstOrDefault(a => a.Email == email);
 
         // Brugeren har aldrig skrevet noget, så der findes ingen Author-række at anonymisere.
         if (authorEntity is null) return;

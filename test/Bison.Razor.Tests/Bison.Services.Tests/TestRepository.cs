@@ -38,6 +38,12 @@ internal sealed class TestRepository : IPostRepository
             return name == _author.Name ? _author : null;
         }
 
+        public Author? GetAuthorByEmail(string email)
+        {
+            // Returnerer forfatteren, hvis navnet matcher.
+            return email == _author.Email ? _author : null;
+        }
+
         public Task<Dictionary<int, (int LikeCount, bool IsLikedByCurrentUser)>>
             GetLikeStatusesAsync(int[] observationIds, string? currentUserId)
         {
