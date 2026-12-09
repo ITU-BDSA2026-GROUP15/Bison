@@ -145,7 +145,6 @@ public class UserActivityServiceTests : IDisposable
         Assert.Equal("gammel", result[1].Text);
     }
 
-    // Slettede (soft delete) indlæg må ikke vises.
     [Fact]
     public void GetObservationsByEmail_DoesNotReturnDeletedPosts()
     {
