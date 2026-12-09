@@ -8,6 +8,10 @@
 <h2>About Me</h2>
 <p>Name: @Model.Name</p>
 <p>Email: @Model.Email</p>
+<p>
+    <a asp-page-handler="Download">Download my data (zip)</a><br />
+    <small>Pictures are not included in the download.</small>
+</p>
 
 <h3>My observations</h3>
     @if (Model.Observations.Any())

@@ -27,18 +27,57 @@ public class AboutMeModel : PageModel
         _activity = activity;
     }
 
-public IActionResult OnGet()
-{
-    Name = User.Identity?.Name ?? "";
-    Email = User.FindFirstValue(ClaimTypes.Email) ?? "";
+    //shows the page
+    public IActionResult OnGet()
+    {
+        if (!LoadData()) return Forbid();
+        return Page();
+    }
 
-    if (string.IsNullOrEmpty(Email))
-        return Forbid();
+    //creates the zip file
+    //OnGetDownload is a razer page method that allows the user to download something when pressing (onGet)
+    public IActionResult OnGetDownload()
+    {
+        if (!LoadData()) return Forbid();
 
-    Observations = _activity.GetObservationsByEmail(Email);
-    Comments = _activity.GetCommentsByEmail(Email);
-    Proposals = _activity.GetProposalsByEmail(Email);
+        //memory-stream: a file that only lives within memory
+        //using this we avoid putting temporary files on disc
+        using var ms = new MemoryStream();
 
-    return Page();
-}
+        //ziparchive works as an onject and can put files into a zip
+        //.Create means we make a new zip
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            AddJson(zip, "profile.json", new { Name, Email });
+            AddJson(zip, "observations.json", Observations);
+            AddJson(zip, "comments.json", Comments);
+            AddJson(zip, "proposals.json", Proposals);
+        }
+        //here we start the download and names it my-data.zip
+        //to array give all bytes to the zip so we don't lose data
+        return File(ms.ToArray(), "application/zip", "my-data.zip");
+    }
+
+    public bool LoadData()
+    {
+        Name = User.Identity?.Name ?? "";
+        Email = User.FindFirstValue(ClaimTypes.Email) ?? "";
+
+        if (string.IsNullOrEmpty(Email))
+            return false;
+
+        Observations = _activity.GetObservationsByEmail(Email);
+        Comments = _activity.GetCommentsByEmail(Email);
+        Proposals = _activity.GetProposalsByEmail(Email);
+
+        return true;
+    }
+
+    //structures the file pretty and makes it readable
+    private static void AddJson<T>(ZipArchive zip, string name, T data)
+    {
+        var entry = zip.CreateEntry(name);
+        using var stream = entry.Open();
+        JsonSerializer.Serialize(stream, data, new JsonSerializerOptions { WriteIndented = true });
+    }
 }
