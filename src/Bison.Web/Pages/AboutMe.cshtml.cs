@@ -73,7 +73,7 @@ public class AboutMeModel : PageModel
         return true;
     }
 
-    //structures the file pretty and makes it readable
+    //structures the file pretty and makes it readablee
     private static void AddJson<T>(ZipArchive zip, string name, T data)
     {
         var entry = zip.CreateEntry(name);
