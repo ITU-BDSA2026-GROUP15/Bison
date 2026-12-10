@@ -28,7 +28,7 @@ public class LocalPictureStorage : IPictureStorage
     {
         return file.Length > 0
                && file.Length <= MaxSize
-               && AllowedTypes.Contains(file.ContentType);
+               && AllowedTypes.ContainsKey(file.ContentType);
     }
 
     //saves and return as url for instance /uploads/abc.jpg
@@ -39,7 +39,7 @@ public class LocalPictureStorage : IPictureStorage
         Directory.CreateDirectory(folder);
 
         //makes a unique name and combines it with the path from above
-        var fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
+        var fileName = Guid.NewGuid() + AllowedTypes[file.ContentType];
         var path = Path.Combine(folder, fileName);
 
         await using var stream = new FileStream(path, FileMode.Create);
