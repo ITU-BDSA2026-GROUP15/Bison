@@ -7,7 +7,13 @@ namespace Bison.Infrastructure.Services;
 public class LocalPictureStorage : IPictureStorage
 {
     private const long MaxSize = 5 * 1024 * 1024; //this is the size of 5 mb
-    private static readonly string[] AllowedTypes = {"image/jpeg", "image/png", "image/webp", "image/heic"};
+    private static readonly Dictionary<string, string> AllowedTypes = new()
+    {
+    ["image/jpeg"] = ".jpg",
+    ["image/png"]  = ".png",
+    ["image/webp"] = ".webp",
+    ["image/heic"] = ".heic",
+    };
 
     //gives us the path to wwwroot/uploads later, can differ if started on azure as i understand it
     private readonly IWebHostEnvironment _env;
