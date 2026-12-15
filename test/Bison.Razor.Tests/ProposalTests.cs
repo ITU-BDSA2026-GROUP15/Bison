@@ -1,9 +1,6 @@
-//using Bison.Core;
-
 using Bison.Core.Models;
 using Bison.Core.ModelsDTO;
 using Bison.Infrastructure.Repositories;
-using Bison.Infrastructure.Services;
 
 public class ProposalTests
 {
