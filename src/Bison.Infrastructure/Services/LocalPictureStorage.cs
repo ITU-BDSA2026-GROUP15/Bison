@@ -7,7 +7,13 @@ namespace Bison.Infrastructure.Services;
 public class LocalPictureStorage : IPictureStorage
 {
     private const long MaxSize = 5 * 1024 * 1024; //this is the size of 5 mb
-    private static readonly string[] AllowedTypes = {"image/jpeg", "image/png", "image/webp", "image/heic"};
+    private static readonly Dictionary<string, string> AllowedTypes = new()
+    {
+    ["image/jpeg"] = ".jpg",
+    ["image/png"]  = ".png",
+    ["image/webp"] = ".webp",
+    ["image/heic"] = ".heic",
+    };
 
     //gives us the path to wwwroot/uploads later, can differ if started on azure as i understand it
     private readonly IWebHostEnvironment _env;
@@ -22,7 +28,7 @@ public class LocalPictureStorage : IPictureStorage
     {
         return file.Length > 0
                && file.Length <= MaxSize
-               && AllowedTypes.Contains(file.ContentType);
+               && AllowedTypes.ContainsKey(file.ContentType);
     }
 
     //saves and return as url for instance /uploads/abc.jpg
@@ -33,7 +39,7 @@ public class LocalPictureStorage : IPictureStorage
         Directory.CreateDirectory(folder);
 
         //makes a unique name and combines it with the path from above
-        var fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
+        var fileName = Guid.NewGuid() + AllowedTypes[file.ContentType];
         var path = Path.Combine(folder, fileName);
 
         await using var stream = new FileStream(path, FileMode.Create);
