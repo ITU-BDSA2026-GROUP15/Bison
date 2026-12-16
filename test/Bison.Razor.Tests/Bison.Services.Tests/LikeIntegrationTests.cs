@@ -36,7 +36,7 @@ public class LikeIntegrationTests
         // act
         var result = await repository.SetLikeAsync(id, Anne, true);
 
-        // assert - read with a new context, so we know the like is in the database
+        // assert
         Assert.True(result);
         using var context = db.CreateContext();
         var like = Assert.Single(context.ObservationLikes);
@@ -48,14 +48,40 @@ public class LikeIntegrationTests
     // Tests that a user can only like a post once
     public async Task SetLikeAsync_SameUserLikesTwice_OnlyCountsOnce()
     {
+        // arrange
         using var db = new InMemoryDb();
         var id = AddObservation(db, "Heron");
         using var repository = new PostRepository(db.CreateContext());
 
+        // act
         await repository.SetLikeAsync(id, Anne, true);
         await repository.SetLikeAsync(id, Anne, true);
 
+        // assert
         using var context = db.CreateContext();
         Assert.Single(context.ObservationLikes);
     }
+
+    [Fact]
+    // Asserts that if a user unlikes a post, it will only remove that one like
+    public async Task SetLikeAsync_Unlike_OnlyRemovesOwnLike()
+    {
+        // arrange
+        using var db = new InMemoryDb();
+        var id = AddObservation(db, "Heron");
+        using var repository = new PostRepository(db.CreateContext());
+        await repository.SetLikeAsync(id, Anne, true);
+        await repository.SetLikeAsync(id, Theo, true);
+
+        // act
+        var result = await repository.SetLikeAsync(id, Anne, false);
+
+        // assert
+        Assert.True(result);
+        using var context = db.CreateContext();
+        var like = Assert.Single(context.ObservationLikes);
+        Assert.Equal(Theo, like.UserId);
+    }
+
+
 }
