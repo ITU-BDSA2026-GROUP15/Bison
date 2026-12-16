@@ -531,20 +531,20 @@ public static class DbInitializer
     }
 
     // Opretter Eduard og Debasmita som hardcoded brugere
-    public static async Task SeedUsersAsync(UserManager<ApplicationUser> userManager)
+    public static async Task SeedUsersAsync(UserManager<IdentityUser> userManager)
     {
         await CreateUserAsync(userManager, "edka@itu.dk", "123456");
         await CreateUserAsync(userManager, "debloh@itu.dk", "password");
     }
 
     private static async Task CreateUserAsync(
-        UserManager<ApplicationUser> userManager, string email, string password)
+        UserManager<IdentityUser> userManager, string email, string password)
     {
         // Brugeren findes allerede, så der er ikke noget at gøre.
         if (await userManager.FindByEmailAsync(email) != null) return;
 
         var result = await userManager.CreateAsync(
-            new ApplicationUser { UserName = email, Email = email }, password);
+            new IdentityUser { UserName = email, Email = email }, password);
 
         if (!result.Succeeded)
         {

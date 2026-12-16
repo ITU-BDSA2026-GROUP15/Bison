@@ -12,8 +12,8 @@ namespace Bison.Web.Pages;
 public class ForgetMeModel : PageModel
 {
     private readonly IUserActivityService _activity;
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<IdentityUser> _userManager;
+    private readonly SignInManager<IdentityUser> _signInManager;
 
     // Brugerens valg i formularen. [BindProperty] gør, at værdien fra POST bindes hertil.
     // Standard er false: opgaven siger, at observationerne slettes, "unless selected otherwise".
@@ -22,8 +22,8 @@ public class ForgetMeModel : PageModel
 
     public ForgetMeModel(
         IUserActivityService activity,
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        UserManager<IdentityUser> userManager,
+        SignInManager<IdentityUser> signInManager)
     {
         _activity = activity;
         _userManager = userManager;
@@ -36,7 +36,7 @@ public class ForgetMeModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        // Finder login-brugeren (ApplicationUser) ud fra cookien.
+        // Finder login-brugeren (IdentityUser) ud fra cookien.
         var user = await _userManager.GetUserAsync(User);
         if (user is null)
         {

@@ -1,11 +1,12 @@
 using Bison.Core.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Infrastructure.Data
 {
 
-    public class BisonDBContext : IdentityDbContext<ApplicationUser>
+    public class BisonDBContext : IdentityDbContext<IdentityUser>
     {
         public BisonDBContext(DbContextOptions<BisonDBContext> options) : base(options)
         {
@@ -96,7 +97,7 @@ namespace Bison.Infrastructure.Data
 
 
           //userId points to one user:
-            likes.HasOne<ApplicationUser>()
+            likes.HasOne<IdentityUser>()
             .WithMany()
             .HasForeignKey(like => like.UserId);
 
