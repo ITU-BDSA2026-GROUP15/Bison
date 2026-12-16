@@ -48,5 +48,11 @@ public class LocalPictureStorageTests
         Assert.False(_storage.IsValid(CreateFile(0, "image/png")));
     }
 
-
+    [Fact]
+    // tests that it rejects a file exactly one byte over allowed size, but allows a file at exactly max size <3
+    public void IsValid_MaxSize_IsTheLimit()
+    {
+        Assert.True(_storage.IsValid(CreateFile(MaxSize, "image/png")));
+        Assert.False(_storage.IsValid(CreateFile(MaxSize + 1, "image/png")));
+    }
 }
