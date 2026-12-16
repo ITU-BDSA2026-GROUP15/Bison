@@ -52,6 +52,7 @@ public class AccessTests : IClassFixture<InMemoryDb>
         return match.Groups[1].Value;
     }
 
+    // asserts that a guest is sent to login and therefore cannot like an observation
     [Fact]
     public async Task Guest_CannotLikeObservation()
     {
@@ -78,5 +79,13 @@ public class AccessTests : IClassFixture<InMemoryDb>
         Assert.Empty(assertContext.ObservationLikes);
     }
 
+    // tests that guest still can see public observations :)
+    [Fact]
+    public async Task Guest_CanSeePublicObservations()
+    {
+        var response = await _client.GetAsync("/obs");
 
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Johan", await response.Content.ReadAsStringAsync());
+    }
 }
