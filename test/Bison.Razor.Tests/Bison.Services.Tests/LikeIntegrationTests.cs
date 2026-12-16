@@ -87,11 +87,14 @@ public class LikeIntegrationTests
     // Tests that liking a non-existing observation doesn't succeed.
     public async Task SetLikeAsync_UnknownObservation_ReturnsFalse()
     {
+        // arrange
         using var db = new InMemoryDb();
         using var repository = new PostRepository(db.CreateContext());
 
+        // act
         var result = await repository.SetLikeAsync(999, Anne, true);
 
+        // assert
         Assert.False(result);
         using var context = db.CreateContext();
         Assert.Empty(context.ObservationLikes);
@@ -101,18 +104,41 @@ public class LikeIntegrationTests
     // Asserts that like count is correct when several users like the same observation
     public async Task GetLikeStatusesAsync_SeveralUsers_ReturnsCountAndOwnStatus()
     {
+        // arrange
         using var db = new InMemoryDb();
         var id = AddObservation(db, "Heron");
         using var repository = new PostRepository(db.CreateContext());
         await repository.SetLikeAsync(id, Anne, true);
         await repository.SetLikeAsync(id, Theo, true);
 
+        // act
         var forAnne = await repository.GetLikeStatusesAsync(new[] { id }, Anne);
         var forGuest = await repository.GetLikeStatusesAsync(new[] { id }, null);
 
+        // assert
         Assert.Equal(2, forAnne[id].LikeCount);
         Assert.True(forAnne[id].IsLikedByCurrentUser);
         Assert.Equal(2, forGuest[id].LikeCount);
         Assert.False(forGuest[id].IsLikedByCurrentUser);
+    }
+
+    [Fact]
+    // Tests that "My Observations" page only returns the observations that the user has liked
+    public async Task GetFavouriteObservations_OnlyReturnsObservationsLikedByUser()
+    {
+        // arrange
+        using var db = new InMemoryDb();
+        var heron = AddObservation(db, "Heron");
+        var duck = AddObservation(db, "Duck");
+        using var repository = new PostRepository(db.CreateContext());
+        await repository.SetLikeAsync(heron, Anne, true);
+        await repository.SetLikeAsync(duck, Theo, true);
+
+        // act
+        var favourites = repository.GetFavouriteObservations(Anne);
+
+        // assert
+        var favourite = Assert.Single(favourites);
+        Assert.Equal("Heron", favourite.Text);
     }
 }
