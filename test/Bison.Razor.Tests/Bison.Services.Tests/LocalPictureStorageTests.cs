@@ -19,4 +19,15 @@ public class LocalPictureStorageTests
             ContentType = contentType
         };
     }
+
+    [Theory]
+    [InlineData("image/jpeg")]
+    [InlineData("image/png")]
+    [InlineData("image/webp")]
+    [InlineData("image/heic")]
+    // is this file type allowed? should assert true
+    public void IsValid_AllowedType_ReturnsTrue(string contentType)
+    {
+        Assert.True(_storage.IsValid(CreateFile(100, contentType)));
+    }
 }
