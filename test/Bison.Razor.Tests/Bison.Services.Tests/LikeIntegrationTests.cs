@@ -1,4 +1,5 @@
 using Bison.Core.Models;
+using Bison.Infrastructure.Repositories;
 
 namespace Bison.Razor.Tests;
 
@@ -21,5 +22,25 @@ public class LikeIntegrationTests
         context.Observations.Add(observation);
         context.SaveChanges();
         return observation.PostId;
+    }
+
+    [Fact]
+    // test to make sure a user can like an observation and that the like is saved
+    public async Task SetLikeAsync_NewLike_IsSaved()
+    {
+        // arrange
+        using var db = new InMemoryDb();
+        var id = AddObservation(db, "Heron");
+        using var repository = new PostRepository(db.CreateContext());
+
+        // act
+        var result = await repository.SetLikeAsync(id, Anne, true);
+
+        // assert - read with a new context, so we know the like is in the database
+        Assert.True(result);
+        using var context = db.CreateContext();
+        var like = Assert.Single(context.ObservationLikes);
+        Assert.Equal(id, like.ObservationId);
+        Assert.Equal(Anne, like.UserId);
     }
 }
