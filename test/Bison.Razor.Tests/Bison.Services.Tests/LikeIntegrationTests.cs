@@ -25,7 +25,7 @@ public class LikeIntegrationTests
     }
 
     [Fact]
-    // test to make sure a user can like an observation and that the like is saved
+    // Test to make sure a user can like an observation and that the like is saved
     public async Task SetLikeAsync_NewLike_IsSaved()
     {
         // arrange
@@ -42,5 +42,20 @@ public class LikeIntegrationTests
         var like = Assert.Single(context.ObservationLikes);
         Assert.Equal(id, like.ObservationId);
         Assert.Equal(Anne, like.UserId);
+    }
+
+    [Fact]
+    // Tests that a user can only like a post once
+    public async Task SetLikeAsync_SameUserLikesTwice_OnlyCountsOnce()
+    {
+        using var db = new InMemoryDb();
+        var id = AddObservation(db, "Heron");
+        using var repository = new PostRepository(db.CreateContext());
+
+        await repository.SetLikeAsync(id, Anne, true);
+        await repository.SetLikeAsync(id, Anne, true);
+
+        using var context = db.CreateContext();
+        Assert.Single(context.ObservationLikes);
     }
 }
