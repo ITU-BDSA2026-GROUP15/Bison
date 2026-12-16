@@ -141,4 +141,23 @@ public class LikeIntegrationTests
         var favourite = Assert.Single(favourites);
         Assert.Equal("Heron", favourite.Text);
     }
+
+    [Fact]
+    // Asserts that the sorting feature actually filters by most popular posts
+    public async Task GetObservations_SortedByPopularity_MostLikedComesFirst()
+    {
+        // arrange
+        using var db = new InMemoryDb();
+        var heron = AddObservation(db, "Heron");
+        AddObservation(db, "Duck");
+        using var repository = new PostRepository(db.CreateContext());
+        await repository.SetLikeAsync(heron, Anne, true);
+
+        // act
+        var observations = repository.GetObservations(1, "popularity").ToList();
+
+        // assert
+        Assert.Equal("Heron", observations[0].Text);
+        Assert.Equal("Duck", observations[1].Text); // duck is newest, so Heron is only first if the likes are counted.
+    }
 }
