@@ -41,5 +41,12 @@ public class LocalPictureStorageTests
         Assert.False(_storage.IsValid(CreateFile(100, contentType)));
     }
 
+    [Fact]
+    // should assert false that a empty file is valid
+    public void IsValid_EmptyFile_ReturnsFalse()
+    {
+        Assert.False(_storage.IsValid(CreateFile(0, "image/png")));
+    }
+
 
 }
