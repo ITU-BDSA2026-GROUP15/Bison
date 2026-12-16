@@ -96,4 +96,23 @@ public class LikeIntegrationTests
         using var context = db.CreateContext();
         Assert.Empty(context.ObservationLikes);
     }
+
+    [Fact]
+    // Asserts that like count is correct when several users like the same observation
+    public async Task GetLikeStatusesAsync_SeveralUsers_ReturnsCountAndOwnStatus()
+    {
+        using var db = new InMemoryDb();
+        var id = AddObservation(db, "Heron");
+        using var repository = new PostRepository(db.CreateContext());
+        await repository.SetLikeAsync(id, Anne, true);
+        await repository.SetLikeAsync(id, Theo, true);
+
+        var forAnne = await repository.GetLikeStatusesAsync(new[] { id }, Anne);
+        var forGuest = await repository.GetLikeStatusesAsync(new[] { id }, null);
+
+        Assert.Equal(2, forAnne[id].LikeCount);
+        Assert.True(forAnne[id].IsLikedByCurrentUser);
+        Assert.Equal(2, forGuest[id].LikeCount);
+        Assert.False(forGuest[id].IsLikedByCurrentUser);
+    }
 }
