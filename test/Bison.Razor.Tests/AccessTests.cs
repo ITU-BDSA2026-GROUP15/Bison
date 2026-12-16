@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Bison.Razor.Tests;
@@ -40,4 +41,42 @@ public class AccessTests : IClassFixture<InMemoryDb>
 
         AssertSentToLogin(response);
     }
+
+    // razor pages rejects a post without a valid token (CSRF), testing login token
+    private async Task<string> GetFormTokenAsync()
+    {
+        var html = await _client.GetStringAsync(LoginPage);
+        var match = Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"");
+
+        Assert.True(match.Success, "No token found on the login page");
+        return match.Groups[1].Value;
+    }
+
+    [Fact]
+    public async Task Guest_CannotLikeObservation()
+    {
+        // arrange
+        int observationId;
+        using (var context = _db.CreateContext())
+        {
+            observationId = context.Observations.First().PostId;
+        }
+
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["observationId"] = observationId.ToString(),
+            ["isLiked"] = "true",
+            ["__RequestVerificationToken"] = await GetFormTokenAsync()
+        });
+
+        // act
+        var response = await _client.PostAsync("/obs?handler=Like", form);
+
+        // assert
+        AssertSentToLogin(response);
+        using var assertContext = _db.CreateContext();
+        Assert.Empty(assertContext.ObservationLikes);
+    }
+
+
 }
