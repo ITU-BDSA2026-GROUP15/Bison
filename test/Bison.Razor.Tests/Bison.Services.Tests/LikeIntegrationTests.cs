@@ -83,5 +83,17 @@ public class LikeIntegrationTests
         Assert.Equal(Theo, like.UserId);
     }
 
+    [Fact]
+    // Tests that liking a non-existing observation doesn't succeed.
+    public async Task SetLikeAsync_UnknownObservation_ReturnsFalse()
+    {
+        using var db = new InMemoryDb();
+        using var repository = new PostRepository(db.CreateContext());
 
+        var result = await repository.SetLikeAsync(999, Anne, true);
+
+        Assert.False(result);
+        using var context = db.CreateContext();
+        Assert.Empty(context.ObservationLikes);
+    }
 }
