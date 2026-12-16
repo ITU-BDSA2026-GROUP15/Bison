@@ -4,7 +4,7 @@ using Bison.Infrastructure.Repositories;
 using Bison.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 
-namespace Bison.Razor.Tests;
+namespace Bison.Web.Tests;
 
 // Integrationstests af "Forget me!"-logikken i UserActivityService.ForgetUser.
 // De kører mod en rigtig SQLite-database (InMemoryDb), så de også tester query filteret og SaveChanges-transaktionen.

@@ -7,11 +7,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{0C88DD14-F956-CE84-757C-A364CCF449FC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Razor.Tests", "test\Bison.Razor.Tests\Bison.Razor.Tests.csproj", "{7D284BF1-0B8D-4B0D-A837-2B797192505D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Web.Tests", "test\Bison.Web.Tests\Bison.Web.Tests.csproj", "{7D284BF1-0B8D-4B0D-A837-2B797192505D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Core", "src\Bison.Core\Bison.Core.csproj", "{D04F3005-2E2B-40BE-BB8D-5ECB9C0AF8CC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Razor.UITests", "test\Bison.Razor.UITests\Bison.Razor.UITests.csproj", "{E8B00849-A06B-4E9A-ADF1-1103092EADB3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Web.UITests", "test\Bison.Web.UITests\Bison.Web.UITests.csproj", "{E8B00849-A06B-4E9A-ADF1-1103092EADB3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Web", "src\Bison.Web\Bison.Web.csproj", "{854E7CAF-9C59-48A0-8C24-F3E5303FE10F}"
 EndProject

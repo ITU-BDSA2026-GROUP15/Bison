@@ -1,4 +1,4 @@
-namespace Bison.Razor.Tests;
+namespace Bison.Web.Tests;
 
 // Testdata (Johan og Yuki) kommer fra InMemoryDb.SeedJohanAndYuki().
 public class ApiTests : IClassFixture<InMemoryDb>

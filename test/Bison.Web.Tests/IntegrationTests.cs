@@ -1,6 +1,6 @@
 using Bison.Infrastructure.Repositories;
 
-namespace Bison.Razor.Tests;
+namespace Bison.Web.Tests;
 
 // Integrationstests af PostRepository mod en rigtig (in-memory) SQLite-database.
 // ARRANGE sker i InMemoryDb.SeedJohanAndYuki(): testene forventer, at Yuki og Johan hver har én observation.

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 
-namespace Bison.Razor.UITests;
+namespace Bison.Web.UITests;
 
 // Fælles basisklasse for vores UI-tests. Med BaseURL kan en test nøjes med at skrive
 // Page.GotoAsync("/") i stedet for at kende den port, Bison tilfældigvis kører på.

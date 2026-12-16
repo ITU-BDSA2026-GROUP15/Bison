@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 
 
-namespace Bison.Razor.UITests;
+namespace Bison.Web.UITests;
 
 public class ObservationCreationTests : BisonPageTest
 {

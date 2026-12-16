@@ -28,7 +28,7 @@ jobs:
       run: dotnet build --no-restore --configuration Release #playwright.ps1 is created by the build
 
     - name: Install Playwright browser
-      run: pwsh test/Bison.Razor.UITests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+      run: pwsh test/Bison.Web.UITests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
 
     - name: Test
       run: dotnet test --configuration Release #runs before publishing, which means the tests will run before any actions are made
@@ -37,7 +37,7 @@ jobs:
     - name: Publish linux
       # '>' is a folded block that will join the lines with a space instead of new lines
       run: >
-        dotnet publish src/Bison.Razor/Bison.Razor.csproj
+        dotnet publish src/Bison.Web/Bison.Web.csproj
         -c Release
         -r linux-x64
         -p:PublishSingleFile=true --self-contained false
@@ -48,7 +48,7 @@ jobs:
       #windows
     - name: Publish windows
       run: >
-        dotnet publish src/Bison.Razor/Bison.Razor.csproj
+        dotnet publish src/Bison.Web/Bison.Web.csproj
         -c Release
         -r win-x64
         -p:PublishSingleFile=true --self-contained false
@@ -59,7 +59,7 @@ jobs:
     - name: Publish  macOS
       # dotnet publish will produce folders of files and not zips
       run: >
-        dotnet publish src/Bison.Razor/Bison.Razor.csproj
+        dotnet publish src/Bison.Web/Bison.Web.csproj
         -c Release
         -r osx-x64
         -p:PublishSingleFile=true --self-contained false
