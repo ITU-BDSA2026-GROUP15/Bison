@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Bison.Razor.Tests;
@@ -17,6 +18,26 @@ public class AccessTests : IClassFixture<InMemoryDb>
         _db = db;
 
         _client = db.CreateWebApp().CreateClient(
-            new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }); // so the guest is not immeadiately sent to the login page
+            new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }); // so we can watch the guest
+    }
+
+    // method that asserts that user is sent to login page
+    private static void AssertSentToLogin(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains(LoginPage, response.Headers.Location!.ToString());
+    }
+
+    // uses assertSentToLogin to assert that with these url's, the guest is sent to the login page
+    [Theory]
+    [InlineData("/CreateObservation")]
+    [InlineData("/AboutMe")]
+    [InlineData("/ForgetMe")]
+    [InlineData("/MyFaves")]
+    public async Task Guest_OnPageThatRequiresLogin_IsSentToLogin(string url)
+    {
+        var response = await _client.GetAsync(url);
+
+        AssertSentToLogin(response);
     }
 }
