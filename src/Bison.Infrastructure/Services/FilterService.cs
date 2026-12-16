@@ -11,7 +11,7 @@ public interface IFilterService{
 
 public class FilterService : IFilterService
 {
-    
+
     private readonly IPostRepository _repo;
 
     public FilterService(IPostRepository repo)
@@ -42,14 +42,12 @@ public class FilterService : IFilterService
         //calling the wrapper, and verify the filtering
         var result = DafnyWrapper.Wrap.Filter(dafnyRoot, input);
 
-       
+
         var filteredObservations = result.CloneAsArray()
             .Select(daf => daf.Observation);
 
         //unwrapping from dafnyObservation to Observation and convert to ViewModel
         var observations = filteredObservations;
-        
-        observations = observations.Skip((page - 1) * PageSize);
 
             if(sortOrder == "popularity"){
                 observations=observations.OrderByDescending(o => o.likes.Count())
@@ -63,6 +61,7 @@ public class FilterService : IFilterService
 
                 return observations
 
+            .Skip((page - 1) * PageSize)
             .Take(PageSize)
             .Select(observation => DtoMapper.ToObservationDto(observation))
             .ToList();
