@@ -30,4 +30,16 @@ public class LocalPictureStorageTests
     {
         Assert.True(_storage.IsValid(CreateFile(100, contentType)));
     }
+
+    [Theory]
+    [InlineData("text/html")]
+    [InlineData("image/svg+xml")]
+    [InlineData("application/pdf")]
+    // is this file type allowed? should assert false
+    public void IsValid_OtherType_ReturnsFalse(string contentType)
+    {
+        Assert.False(_storage.IsValid(CreateFile(100, contentType)));
+    }
+
+
 }
