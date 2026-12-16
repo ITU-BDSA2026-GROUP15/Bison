@@ -31,4 +31,8 @@
   <None Include="..\..\data\dump.sql" Link="data\dump.sql" CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\uploads\" />
+  </ItemGroup>
+
 </Project>

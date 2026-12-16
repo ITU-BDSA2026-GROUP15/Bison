@@ -95,10 +95,9 @@ namespace Bison.Infrastructure.Data
            likes.HasQueryFilter(like => !like.Observation.IsDeleted);
 
 
-          //userId points to one user:
-            likes.HasOne<ApplicationUser>()
-            .WithMany()
-            .HasForeignKey(like => like.UserId);
+          // UserId is deliberately not a foreign key: likes are kept when a user
+          // is forgotten, as an anonymous ID that no longer points to any account.
+            likes.HasIndex(like => like.UserId);
 
         }
 

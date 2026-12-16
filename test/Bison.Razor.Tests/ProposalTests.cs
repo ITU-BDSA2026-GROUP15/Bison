@@ -1,19 +1,14 @@
-//using Bison.Core;
-
 using Bison.Core.Models;
 using Bison.Core.ModelsDTO;
 using Bison.Infrastructure.Repositories;
-using Bison.Infrastructure.Services;
 
 public class ProposalTests
 {
-    private const string ValidTaxonId = "MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea";
-
 
     [Fact]
     public void GetProposal_returningExpectedViewmodel()
     {
-        //Arrgange
+        //Arrange
         var timestamp = new DateTime(2026, 1, 1, 12, 0, 0);
 
         var proposal = new Proposal
@@ -146,50 +141,5 @@ public class ProposalTests
 
         public void Dispose() { }
 
-}
-}
-
-/*
-public class ProposalTests
-{
-    private const string ValidTaxonId = "MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea";
-
-    [Fact]
-    public void ExistingObservationIsAccepted()
-    {
-        var observations = new[]
-        {
-            new Cheep("Anne", 7, "A bird", 0, "ITU")
-        };
-
-        Assert.True(ProposalValidator.ObservationExists(observations, 7));
-    }
-
-    [Fact]
-    public void MissingObservationIsRejected()
-    {
-        var observations = new[]
-        {
-            new Cheep("Anne", 7, "A bird", 0, "ITU")
-        };
-
-        Assert.False(ProposalValidator.ObservationExists(observations, 9999));
-    }
-
-    [Fact]
-    public void ExistingTaxonIsAccepted()
-    {
-        var taxonomy = new Taxonomy();
-
-        Assert.True(ProposalValidator.TaxonExists(taxonomy, ValidTaxonId));
-    }
-
-    [Fact]
-    public void MissingTaxonIsRejected()
-    {
-        var taxonomy = new Taxonomy();
-
-        Assert.False(ProposalValidator.TaxonExists(taxonomy, "not-a-taxon-id"));
     }
 }
-*/
