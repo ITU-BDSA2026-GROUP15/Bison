@@ -1,7 +1,7 @@
 using Bison.Core.Models;
 using Bison.Infrastructure.Repositories;
 
-namespace Bison.Razor.Tests;
+namespace Bison.Web.Tests;
 
 public class LikeIntegrationTests
 {
