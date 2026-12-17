@@ -5,8 +5,6 @@ geometry: margin=2.5cm
 block-headings: true
 ---
 
-# Bison Project Report
-
 **ITU BDSA 2026 Group 15**
 
 Anne Kjær Vestbo Nielsen, akjn@itu.dk, *GitHub: Anne174-boop*
@@ -80,7 +78,7 @@ The application does not follow the onion architecture strictly:
 
 - **The handling of CSV is in `Core`.** `Core` embeds `joined.csv` and depends on the CsvHelper library. In a stricter design, reading files would belong in `Infrastructure`, leaving `Core` free of external packages. This was done for convenience, but it makes the innermost layer depend on an external library.
 
-Overall these tradeoffs has been considered acceptable based on the size of the project.
+Overall these tradeoffs have been considered acceptable based on the size of the project.
 
 ### 1.3 Architecture — Deployed Application
 
@@ -91,7 +89,7 @@ Bison is a client-server application, where the client is a web browser on the u
 The figure below shows the client as the node **User's Device** and how it communicates with other entities.
 
 ![Deployed_Client](images/UserDevice.png)\
-*Figure 3: Users's device and communication with Azure App Service and GitHub*
+*Figure 3: User's device and communication with Azure App Service and GitHub*
 
 The browser shows the pages it gets from the server, and how both authenticated and unauthenticated users interact with the Bison application through links, forms and buttons. The line to the server from the client shows the HTTPS requests the interaction creates: GET requests fetch pages, and POST requests send changes, such as new observations, proposals, comments and likes.
 
@@ -352,7 +350,7 @@ Throughout the project, comments were written to ensure complete understanding o
 The following steps were used to validate AI-suggested code:
 
 1. **Understand:** Reading the suggested code or planned out actions, and comparing it with the task and what was taught in class. Keeping complex code to a minimum, and not using solutions that could not be explained or justified.
-2. **Correct and test:** Correcting the code and running tests. For example, Claude helped set up the structure of some tests, and hereafter the tests themseles were written to ensure the quality of the code. At last tests were run and bugs fixed until all tests passed.
+2. **Correct and test:** Correcting the code and running tests. For example, Claude helped set up the structure of some tests, and hereafter the tests themselves were written to ensure the quality of the code. At last tests were run and bugs fixed until all tests passed.
 3. **Do automated checks and review:** On pull requests, GitHub Actions built the solution and ran the test suite. The group members also reviewed each other's code and walked through it together once a week.
 
 #### Reflection
