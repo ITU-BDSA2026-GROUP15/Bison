@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace Bison.Razor.UITests;
+namespace Bison.Web.UITests;
 
 // [SetUpFixture] betyder, at NUnit kører [OneTimeSetUp] én gang før alle tests i dette namespace
 // og [OneTimeTearDown] én gang efter dem. Bison skal altså kun starte én gang pr. testkørsel.
 //
 // Bison kører som sin egen proces, fordi browseren skal bruge en rigtig netværksport.
-// WebApplicationFactory (som i Bison.Razor.Tests) kører appen uden en port, så Chromium ikke kan nå den.
+// WebApplicationFactory (som i Bison.Tests) kører appen uden en port, så Chromium ikke kan nå den.
 [SetUpFixture]
 public class BisonServer
 {

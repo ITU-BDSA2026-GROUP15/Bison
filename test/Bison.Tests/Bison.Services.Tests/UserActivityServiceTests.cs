@@ -4,7 +4,7 @@ using Bison.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace Bison.Razor.Tests;
+namespace Bison.Tests;
 public class UserActivityServiceTests : IDisposable
 {
     // Hver test får sin egen tomme database, fordi xUnit laver en ny instans pr. test.

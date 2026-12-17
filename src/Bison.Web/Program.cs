@@ -79,7 +79,7 @@ app.MapRazorPages(); // kobler URL til razor pages
 app.Run();
 
 // Gør den (ellers implicit genererede) Program-klasse offentlig og tilgængelig, så
-// WebApplicationFactory<Program> kan bruges fra Bison.Web.Tests til at køre servicen in-memory.
+// WebApplicationFactory<Program> kan bruges fra Bison.Tests til at køre servicen in-memory.
 namespace Bison.Web
 {
     public partial class Program { }

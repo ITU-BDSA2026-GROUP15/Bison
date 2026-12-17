@@ -2,7 +2,7 @@ using Bison.Core.Models;
 using Bison.Infrastructure.Repositories;
 using Bison.Infrastructure.Services;
 
-namespace Bison.Razor.Tests;
+namespace Bison.Tests;
 
 // Hver test laver sin egen InMemoryDb, fordi testene har forskellige data
 // og genbruger de samme TaxonId'er. En delt database ville blande dem sammen.

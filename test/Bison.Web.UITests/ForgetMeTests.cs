@@ -1,6 +1,6 @@
 using Microsoft.Playwright;
 
-namespace Bison.Razor.UITests;
+namespace Bison.Web.UITests;
 
 // End-to-end-tests af "Forget me!": registrér, opret en observation, glem brugeren og tjek resultatet.
 //

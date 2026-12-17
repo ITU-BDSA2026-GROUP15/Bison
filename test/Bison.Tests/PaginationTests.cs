@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Bison.Core.Models;
 using Bison.Infrastructure.Data;
 
-namespace Bison.Razor.Tests;
+namespace Bison.Tests;
 
 // IClassFixture gør, at alle tests i klassen deler én in-memory database og én webapp.
 // Det er sikkert, fordi testene kun læser data.

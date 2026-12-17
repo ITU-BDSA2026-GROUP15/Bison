@@ -2,7 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace Bison.Razor.Tests;
+namespace Bison.Tests;
 
 // tests what a guest has access to
 public class AccessTests : IClassFixture<InMemoryDb>
