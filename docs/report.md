@@ -1,6 +1,8 @@
 ---
-title: report.md
-
+title: Bison Project Report
+papersize: a4
+geometry: margin=2.5cm
+block-headings: true
 ---
 
 # Bison Project Report
@@ -25,7 +27,7 @@ Bison is a web application where users can share and discuss observations. This 
 
 The Bison application domain shows the main entities of the program and how they interact with each other.
 
-![Bison Domain Model](https://hackmd.io/_uploads/Skv1qSb-mx.png)\
+![Bison Domain Model](images/Domain.png)\
 *Figure 1: UML class diagram of the Bison domain model.*
 
 #### Posts
@@ -47,15 +49,15 @@ Sharing properties through `Post` avoids repeated code, and separating authors f
 ### 1.2 Architecture — In the small
 
 #### Layers
-The code base follows the onion architecture with three layers, each implemented as a separate .NET project, as shown in Figure 2. 
+The code base follows the onion architecture with three layers, each implemented as a separate .NET project, as shown in Figure 2.
 
-![OnionForeal](https://hackmd.io/_uploads/BJ4AI9-W7l.png)\
+![OnionForeal](images/ONION.png)\
 *Figure 2: Onion Architecture of the Bison project.*
 
 
-`Bison.Core` is the center, making it the domain layer. It contains domain models, such as `Observation`, `Comment`, `Proposal`, `Author`, `Taxon` and `ObservationLike`, and the Data Transfer Objects (DTO). 
+`Bison.Core` is the center, making it the domain layer. It contains domain models, such as `Observation`, `Comment`, `Proposal`, `Author`, `Taxon` and `ObservationLike`, and the Data Transfer Objects (DTO).
 
-`Bison.Infrastructure` surrounds the core. It handles persistence through Entity Framework Core (BisonDBContext, migrations, and repositories), and contains the services, such as ObservationService, as well as FilterService and Dafny Wrapper. 
+`Bison.Infrastructure` surrounds the core. It handles persistence through Entity Framework Core (BisonDBContext, migrations, and repositories), and contains the services, such as ObservationService, as well as FilterService and Dafny Wrapper.
 
 `Bison.Web` and tests are the exterior layer. `Bison.Web` is the project's UI-layer. It contains Razor Pages, static files and `Program.cs`, which configures the application.
 
@@ -63,22 +65,22 @@ Tests depend on the application code, but no layer depends on them. They are spl
 
 #### Dependencies
 
-Dependencies point inward. `Bison.Web` references `Bison.Infrastructure` and `Bison.Core`. `Bison.Infrastructure` references `Bison.Core`, `Bison.Core` references neither of these packages. Its only external package is `CsvHelper`. Domain can change independently of the database and UI. 
+Dependencies point inward. `Bison.Web` references `Bison.Infrastructure` and `Bison.Core`. `Bison.Infrastructure` references `Bison.Core`, `Bison.Core` references neither of these packages. Its only external package is `CsvHelper`. Domain can change independently of the database and UI.
 
-This project uses dependency injection to reduce coupling. Services and repositories are registered in `Program.cs` and received through constructors - for instance, `ObservationService` depends on the interface `IPostRepository`, rather than the specialized `PostRepository`. This makes the repository replaceable by a test double. 
+This project uses dependency injection to reduce coupling. Services and repositories are registered in `Program.cs` and received through constructors - for instance, `ObservationService` depends on the interface `IPostRepository`, rather than the specialized `PostRepository`. This makes the repository replaceable by a test double.
 
 #### Design Tradeoffs
 
-The application does not follow the onion architecture strictly: 
+The application does not follow the onion architecture strictly:
 
-- **Interfaces are in the outer layer**. `IPostRepository` and the service interfaces are in infrastructure, but should ideally be situated in `Core` or an application layer. Since the abstraction belong to the project that implements them, replacing the `Infrastructure` with another technology, would make it necessary to rewrite all interfaces, and everything that references them. 
+- **Interfaces are in the outer layer**. `IPostRepository` and the service interfaces are in infrastructure, but should ideally be situated in `Core` or an application layer. Since the abstraction belong to the project that implements them, replacing the `Infrastructure` with another technology, would make it necessary to rewrite all interfaces, and everything that references them.
 
 
-- **There is no separate application layer**. Business logic, such as validation, when creating observations, is in `Infrastructure` together with data access. This has made the project simpler to navigate, but the cost is that validation in `ObservationService` lives in the same project as data access. It cannot be used without also using the `Entity Framework Core`, making the boundary blurry. 
+- **There is no separate application layer**. Business logic, such as validation, when creating observations, is in `Infrastructure` together with data access. This has made the project simpler to navigate, but the cost is that validation in `ObservationService` lives in the same project as data access. It cannot be used without also using the `Entity Framework Core`, making the boundary blurry.
 
-- **The handling of CSV is in `Core`.** `Core` embeds `joined.csv` and depends on the CsvHelper library. In a stricter design, reading files would belong in `Infrastructure`, leaving `Core` free of external packages. This was done for convenience, but it makes the innermost layer depend on an external library. 
+- **The handling of CSV is in `Core`.** `Core` embeds `joined.csv` and depends on the CsvHelper library. In a stricter design, reading files would belong in `Infrastructure`, leaving `Core` free of external packages. This was done for convenience, but it makes the innermost layer depend on an external library.
 
-Overall these tradeoffs has been considered acceptable based on the size of the project. 
+Overall these tradeoffs has been considered acceptable based on the size of the project.
 
 ### 1.3 Architecture — Deployed Application
 
@@ -88,7 +90,7 @@ Bison is a client-server application, where the client is a web browser on the u
 
 The figure below shows the client as the node **User's Device** and how it communicates with other entities.
 
-![Deployed_Client](https://hackmd.io/_uploads/rJudbSbWQx.png)\
+![Deployed_Client](images/UserDevice.png)\
 *Figure 3: Users's device and communication with Azure App Service and GitHub*
 
 The browser shows the pages it gets from the server, and how both authenticated and unauthenticated users interact with the Bison application through links, forms and buttons. The line to the server from the client shows the HTTPS requests the interaction creates: GET requests fetch pages, and POST requests send changes, such as new observations, proposals, comments and likes.
@@ -97,7 +99,7 @@ The browser shows the pages it gets from the server, and how both authenticated 
 
 The server is hosted on Azure App Service, which runs Bison.Web, the ASP.NET Core application.
 
-![Deployment_Server](https://hackmd.io/_uploads/rkEMgrb-Xe.png)\
+![Deployment_Server](images/Deployed application.png)\
 *Figure 4: Architecture of the deployed application*
 
 It handles each request, runs the application logic, and sends a response back to the browser. For a GET request, this is usually an HTML page generated by Razor Pages. For instance, when an authenticated user likes an observation, the server saves the like and redirects the browser. The browser then fetches the updated page.
@@ -112,13 +114,13 @@ GitHub is used for the authentication of users. GitHub is an external service ou
 
 User activity in the Bison application is reliant on users being authenticated or not.
 
-![Activity_Diagram_User_Activities](https://hackmd.io/_uploads/SyT5scZ-Qe.png)\
+![Activity_Diagram_User_Activities](images/Activity_Diagram_User_Activities.png)\
 *Figure 5: Activity Diagram. User journey through the Bison application.*
 
-- The **yellow** node is a merge node. 
-- The **grey** node is a decision node that splits the activity into two paths, depending on whether the user is authenticated or not. 
-- The **red** decision node shows the activities available to a user who is not authenticated, while the **green** decision node shows the activities available to a user who is authenticated. 
-- The two **blue** nodes are validation nodes, which split the activity into a valid and an invalid path. 
+- The **yellow** node is a merge node.
+- The **grey** node is a decision node that splits the activity into two paths, depending on whether the user is authenticated or not.
+- The **red** decision node shows the activities available to a user who is not authenticated, while the **green** decision node shows the activities available to a user who is authenticated.
+- The two **blue** nodes are validation nodes, which split the activity into a valid and an invalid path.
 - Finally, the **pink** node shows the activities the user can perform on the "About Me" page.
 
 #### Without Authentication
@@ -131,12 +133,12 @@ Users can register with an email and password or with GitHub. If the login is in
 
 ### 1.5 Sequence of Functionality/Calls through Bison
 
-A user's request can be illustrated as a sequence diagram. In chronological order and vertically, the diagram shows what happens when an unauthenticated user opens the Bison Web application. 
+A user's request can be illustrated as a sequence diagram. In chronological order and vertically, the diagram shows what happens when an unauthenticated user opens the Bison Web application.
 
-![Sequence Diagram Bison Report](https://hackmd.io/_uploads/ByQE29ZbQl.png)\
+![Sequence Diagram Bison Report](images/Sequence Diagram Bison Report.png)\
 *Figure 6: UML sequence diagram. Illustrates the flow of messages and data through the Bison application*
 
-The sequence goes from the initial HTTP request, through the calls in the application and the queries to the database, to the completely rendered page that is returned to the user. 
+The sequence goes from the initial HTTP request, through the calls in the application and the queries to the database, to the completely rendered page that is returned to the user.
 
 ### 1.6 Own Feature
 
@@ -160,7 +162,7 @@ When a user completes the "Forget me!" flow, their account is deleted, but their
 
 The like feature also works together with the sorting of observations. On the Public Observations page, users can choose to sort by popularity instead of date. The Bison application then counts the likes on each observation and shows the most liked ones first.
 
-#### Development and CI/CD 
+#### Development and CI/CD
 
 The feature was developed across several pull requests, gradually introducing like storage, like and unlike functionality, public like counts and the "My Favourites" page.
 
@@ -172,12 +174,12 @@ This chapter describes how the group worked together on Bison. It covers how the
 
 ### 2.1 Build, Test, Release, and Deployment
 
-The code is developed on feature branches and merged through pull requests. 
+The code is developed on feature branches and merged through pull requests.
 
-![ActivityFlow_2](https://hackmd.io/_uploads/BJbAk2W-Qe.png)\
+![ActivityFlow_2](images/activity flow.png)\
 *Figure 7: The UML Activity Diagram shows how the Bison application is built, tested, released and deployed*
 
-On every pull request, GitHub Actions builds the solution with `dotnet build --no-restore` and runs unit and integration tests with `dotnet test --no-build`. When changes are pushed or merged to main, a separate workflow builds and publishes the web application and deploys it to Azure App Service. GitHub releases are not created on merges to main, but only when a version tag is pushed. The deployed application is available at [[bdsagroup15bison]](https://bdsagroup15bison-cgasdggzfrheb4cx.germanywestcentral-01.azurewebsites.net/). 
+On every pull request, GitHub Actions builds the solution with `dotnet build --no-restore` and runs unit and integration tests with `dotnet test --no-build`. When changes are pushed or merged to main, a separate workflow builds and publishes the web application and deploys it to Azure App Service. GitHub releases are not created on merges to main, but only when a version tag is pushed. The deployed application is available at [[bdsagroup15bison]](https://bdsagroup15bison-cgasdggzfrheb4cx.germanywestcentral-01.azurewebsites.net/).
 
 #### Building and testing the application
 
@@ -192,17 +194,17 @@ If any of the checks fails, the workflow is flagged as not successful.
 
 #### Releasing the application
 
-The workflow `dotnet-executable.yml` is triggered when a git tag starting with “v” is pushed to the repository. 
+The workflow `dotnet-executable.yml` is triggered when a git tag starting with “v” is pushed to the repository.
 
-* Builds and tests the solution in 'Release Mode'. 
-* If all tests pass, `dotnet publish` will create separate executables for Windows, Linux and macOS. Each version is compressed into a ZIP file and affiliated with a GitHub Release. 
+* Builds and tests the solution in 'Release Mode'.
+* If all tests pass, `dotnet publish` will create separate executables for Windows, Linux and macOS. Each version is compressed into a ZIP file and affiliated with a GitHub Release.
 
 #### Deploying the application
 
 The workflow `main_bdsagroup15bison.yml` is triggered when new commits are pushed to main branch or when triggered manually.
 
-* Build and publish a Web application in Release mode. 
-* The published application is uploaded as an artifact, allowing the deployment job to access the files. 
+* Build and publish a Web application in Release mode.
+* The published application is uploaded as an artifact, allowing the deployment job to access the files.
 * The deployment job downloads the artifact, authenticates with Azure and deploys the application to Azure App Service.
 
 ### 2.2 Team Work
@@ -214,18 +216,18 @@ It has been a priority to the group to build a solid foundation and set up struc
 #### Project Board
 All issues in the project board were resolved with clear communication and division of tasks.
 
-![image](https://hackmd.io/_uploads/S1ZKRqZWQl.png)\
+![image](images/eb2414e5-165d-4a2e-a8a1-1b2579662d0d.png)\
 *Figure 8: Project Board from GitHub and descriptions for each section.*
 
-Structuring the project board like this created transparency for each task and made the status of each issue visible to the other group members. 
+Structuring the project board like this created transparency for each task and made the status of each issue visible to the other group members.
 
-A section of the project board was dedicated to the assigned user stories. User stories were used to describe the desired functionality from a user's perspective when creating issues. 
+A section of the project board was dedicated to the assigned user stories. User stories were used to describe the desired functionality from a user's perspective when creating issues.
 
 #### From Issue to Merge
 
-When working on tasks, each member had a sparring partner that worked on a similar task or a task that had to be completed first. At times it was decided that certain issues or merges had to be done with all group members present. In these scenarios a sort of group programming was used where one member sat with the code open and then each took turn to contribute with inputs. 
+When working on tasks, each member had a sparring partner that worked on a similar task or a task that had to be completed first. At times it was decided that certain issues or merges had to be done with all group members present. In these scenarios a sort of group programming was used where one member sat with the code open and then each took turn to contribute with inputs.
 
-![Workflow_2](https://hackmd.io/_uploads/rJ59y2Z-Xx.png)\
+![Workflow_2](images/FLowOfActivity.png)\
 *Figure 9: Flow of activities. Yellow boxes represent work as a group, and blue boxes represent individual work*
 
 The development process primarily relied on feature branches, but the group has tried to lean more towards trunk-based merging where only small changes were integrated into main within shorter periods of time, to avoid long-lived feature branches and merge conflicts. Code reviews were done in-person as it was decided that sitting next to the person in charge of the issue made the reviews work more efficiently.
@@ -242,12 +244,12 @@ All required features have been implemented as described in the previous section
 
 ### 2.3 How to make Bison work locally
 
-This section is a step-by-step guide to running Bison locally, from cloning the repository to opening the application in a browser. 
+This section is a step-by-step guide to running Bison locally, from cloning the repository to opening the application in a browser.
 
 #### Prerequisites
  - Git
  - .NET 8.0.0 SDK
- 
+
 #### Clone and run
 Run the following commands in the terminal:
 
@@ -261,7 +263,7 @@ dotnet run --project src/Bison.Web
 
 The project builds, and the terminal shows ```Now listening on: http://localhost:5273```. Open that address in a browser to see the "Public Observations" page. From here, you can register as a user, log in, create observations, comments and proposals, and like observations. To stop Bison, press ```Ctrl+C``` in the terminal.
 
-Data is saved to a local SQLite database, `bison.db`, in the system's temporary folder, unless the ```BISONDBPATH```environment variable specifies another path. It is separate from the deployed application's database. The database is created and seeded automatically at startup. 
+Data is saved to a local SQLite database, `bison.db`, in the system's temporary folder, unless the ```BISONDBPATH```environment variable specifies another path. It is separate from the deployed application's database. The database is created and seeded automatically at startup.
 
 GitHub login is available, but it is required that the GitHub client ID and secrets are configured in user secrets. Registration with email and password also works.
 
@@ -271,7 +273,7 @@ This section explains how to run the test suite locally and what the different t
 
 #### Prerequisites
 
-In addition to the prerequisites above, the UI tests require PowerShell (`pwsh`) to install Playwright browsers. From the repository root, run the following commands once: 
+In addition to the prerequisites above, the UI tests require PowerShell (`pwsh`) to install Playwright browsers. From the repository root, run the following commands once:
 
 ```bash
 dotnet build
@@ -286,7 +288,7 @@ After installing Playwright, run all tests by using the following commands:
 dotnet test
 ```
 
-To run a specific project only: 
+To run a specific project only:
 ```bash
 dotnet test test/Bison.Tests
 dotnet test test/Bison.Web.UITests
@@ -296,7 +298,7 @@ dotnet test test/Bison.Web.UITests
 
 **`Bison.Tests`**. These tests check the code and the server without a browser:
 
-- **Unit tests** test individual functionality. They cover creating observations, comments, and proposals with valid and invalid input, such as an empty text or an unknown taxon. 
+- **Unit tests** test individual functionality. They cover creating observations, comments, and proposals with valid and invalid input, such as an empty text or an unknown taxon.
 - **Integration tests** test that components work together with a database, for example when liking observations.
 - **API tests** send HTTP requests to Bison and check the responses, for example that unauthenticated users cannot like an observation and are redirected to the login page.
 - **Fuzz tests** check that observations are handled correctly with randomly generated input.
@@ -315,7 +317,7 @@ This chapter covers the license chosen for Bison and what it means for others wh
 
 ### 3.1 License
 
-#### Choice of License 
+#### Choice of License
 
 The MIT License was chosen for the Bison application because it is short and easy to understand. Others are free to use, change, and share the code, as long as they include the copyright and license notice. Its permissive nature makes it suitable for an open-source project, as it encourages reuse and further development with minimal restrictions. The full text can be found in the `LICENSE` file at the root of the repository.
 
