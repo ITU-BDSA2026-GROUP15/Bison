@@ -15,8 +15,8 @@
 <div>
    <h2>Public Observations</h2>
 
-    @* Vis observationsformularen for indloggede brugere.
-    Model.Taxons indeholder valgmulighederne til dropdownen. *@
+    @* Show the observation form for logged-in users.
+    Model.Taxons contains the options for the dropdown. *@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <partial name="_ObservationForm" model="Model.Taxons" />
@@ -65,7 +65,7 @@
                         
 
                         @obs.Text
-                        @*for UX er der ogsp kommet et explicit link man kan trykke på*@
+                        @*for UX there is also an explicit link you can click on*@
                         <small>
                             <a href="/ob/@obs.Id">View details</a>
                         </small>

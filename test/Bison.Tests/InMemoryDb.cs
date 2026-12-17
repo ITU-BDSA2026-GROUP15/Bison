@@ -18,30 +18,30 @@ public class InMemoryDb : IDisposable
 
     public InMemoryDb()
     {
-        // Databasen findes kun, så længe denne forbindelse er åben.
+        // The database only exists as long as this connection is open.
         _connection = new SqliteConnection("Data Source=:memory:");
         _connection.Open();
 
-        // Vi giver EF selve forbindelsen, så alle contexts deler samme database.
+        // We give EF the connection itself, so all contexts share the same database.
         Options = new DbContextOptionsBuilder<BisonDBContext>()
             .UseSqlite(_connection)
             .Options;
 
         using var context = CreateContext();
-        context.Database.Migrate(); // samme skema som den rigtige app
+        context.Database.Migrate(); // same schema as the real app
     }
 
     public BisonDBContext CreateContext() => new BisonDBContext(Options);
 
-    // Fælles testdata for ApiTests og IntegrationTests: Johan og Yuki med én observation hver.
-    // Ændres teksterne her, skal asserts i begge testklasser også rettes.
-    // Skal kaldes FØR CreateWebApp(), ellers seeder Program.cs sine egne data.
+    // Shared test data for ApiTests and IntegrationTests: Johan and Yuki with one observation each.
+    // If the texts here are changed, the asserts in both test classes must be updated too.
+    // Must be called BEFORE CreateWebApp(), otherwise Program.cs seeds its own data.
     public void SeedJohanAndYuki()
     {
         using var context = CreateContext();
 
-        // Fixturen deles af alle tests i en klasse, men constructoren kører for hver test.
-        // Derfor seeder vi kun, hvis databasen er tom.
+        // The fixture is shared by all tests in a class, but the constructor runs for each test.
+        // Therefore we only seed if the database is empty.
         if (context.Authors.Any()) return;
 
         var johan = new Author
@@ -81,18 +81,18 @@ public class InMemoryDb : IDisposable
         context.SaveChanges();
     }
 
-    // Starter webappen in-memory. Skal bruges for at kunne gøre ApiTests.cs og PaginationTests.cs uafhængig af forældede hjælpeklasser
+    // Starts the webapp in-memory. Needed to make ApiTests.cs and PaginationTests.cs independent of outdated helper classes
    public WebApplicationFactory<Program> CreateWebApp()
     {
-        // ??= betyder: lav kun en ny, hvis vi ikke allerede har en.
+        // ??= means: only create a new one if we don't already have one.
         _webApp ??= new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.ConfigureTestServices(services =>
             {
-                // Fjern appens egen database-registrering
+                // Remove the app's own database registration
                 services.RemoveAll<BisonDBContext>();
                 services.RemoveAll<DbContextOptions<BisonDBContext>>();
 
-                // registrér en database, der bruger vores åbne in-memory-forbindelse.
+                // register a database that uses our open in-memory connection.
                 services.AddDbContext<BisonDBContext>(o => o.UseSqlite(_connection));
             }));
 
@@ -101,8 +101,8 @@ public class InMemoryDb : IDisposable
 
     public void Dispose()
     {
-        // ? betyder: kald kun Dispose, hvis der faktisk blev lavet en webapp.
-        // Ikke alle tests bygger en webapp så den er nødvendigt for at ikke crashe tests
+        // ? means: only call Dispose if a webapp was actually created.
+        // Not all tests build a webapp, so it is necessary to not crash tests
         _webApp?.Dispose();
         _connection.Dispose();
     }

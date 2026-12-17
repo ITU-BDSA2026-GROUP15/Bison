@@ -10,9 +10,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AddPageRoute("/Public", "/");
-}); // tilføjede razor pages til programmet
+}); // added razor pages to the program
 
-var envPath  = Environment.GetEnvironmentVariable("BISONDBPATH");   // kan måske være null
+var envPath  = Environment.GetEnvironmentVariable("BISONDBPATH");   // may be null
 var tempPath = Path.Combine(Path.GetTempPath(), "bison.db");        // fallback
 var dbPath   = envPath ?? tempPath;
 
@@ -45,8 +45,8 @@ options.Password.RequireDigit = false;
 var gitHubClientId = builder.Configuration["authentication:github:clientId"];
 var gitHubClientSecret = builder.Configuration["authentication:github:clientSecret"];
 
-// GitHub-login kræver nøgler, som kun findes i user secrets eller på Azure. Uden denne betingelse
-// giver sider med login 500-fejl, hvor nøglerne mangler, fx i GitHub Actions.
+// GitHub login requires keys that only exist in user secrets or on Azure. Without this condition
+// pages with login give 500 errors where the keys are missing, e.g. in GitHub Actions.
 if (!string.IsNullOrEmpty(gitHubClientId) && !string.IsNullOrEmpty(gitHubClientSecret))
 {
     builder.Services.AddAuthentication()
@@ -63,23 +63,23 @@ var app = builder.Build(); //building the webapplication itself (metadata)
 using (var scope = app.Services.CreateScope())
 {
     var context  = scope.ServiceProvider.GetRequiredService<BisonDBContext>();
-    context.Database.Migrate(); //opretter kun database, hvis den slet ikke findes
+    context.Database.Migrate(); //only creates the database if it doesn't exist at all
     DbInitializer.SeedDatabase(context);
 
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
     await DbInitializer.SeedUsersAsync(userManager);
 }
 
-app.UseStaticFiles(); // kobler browseren til filerne i wwwroot -> altså css styling osv så det ikke bare er tekst
-app.UseAuthentication();// hvem personen er, altså login, og hvad de har adgang til.
-app.UseAuthorization(); //hvad personen der er logget ind må gøre, altså hvilke sider de har adgang til.
+app.UseStaticFiles(); // connects the browser to the files in wwwroot -> i.e. css styling etc. so it isn't just text
+app.UseAuthentication();// who the person is, i.e. login, and what they have access to.
+app.UseAuthorization(); //what the logged-in person is allowed to do, i.e. which pages they have access to.
 
-app.MapRazorPages(); // kobler URL til razor pages
+app.MapRazorPages(); // connects URL to razor pages
 
 app.Run();
 
-// Gør den (ellers implicit genererede) Program-klasse offentlig og tilgængelig, så
-// WebApplicationFactory<Program> kan bruges fra Bison.Tests til at køre servicen in-memory.
+// Makes the (otherwise implicitly generated) Program class public and accessible, so
+// WebApplicationFactory<Program> can be used from Bison.Tests to run the service in-memory.
 namespace Bison.Web
 {
     public partial class Program { }

@@ -1,7 +1,5 @@
-namespace Bison.Core.Models;//meget vigtig!
+namespace Bison.Core.Models;
 
-// igen sub-klassen : super-klassen nedenunder sådan skrives det!
-//ARVER fra post
 public class Observation : Post {
 
     // Identifies the taxon associated with this observation.
@@ -12,7 +10,7 @@ public class Observation : Post {
     // Optional URL to a picture, if the user wants to add it to the observation. Null if not.
     public string? PictureUrl { get; set; }
 
-    // Creative Commons-licensen for billedet. Null hvis der ikke er et billede.
+    // The Creative Commons license for the picture. Null if there is no picture.
     public string? License { get; set; }
 
     // Contains the comments on this observation.

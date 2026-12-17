@@ -6,14 +6,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bison.Tests;
 
-// Integrationstests af "Forget me!"-logikken i UserActivityService.ForgetUser.
-// De kører mod en rigtig SQLite-database (InMemoryDb), så de også tester query filteret og SaveChanges-transaktionen.
-// Hver test laver sin egen InMemoryDb, så testene ikke påvirker hinanden.
+// Integration tests of the "Forget me!" logic in UserActivityService.ForgetUser.
+// They run against a real SQLite database (InMemoryDb), so they also test the query filter and the SaveChanges transaction.
+// Each test creates its own InMemoryDb, so the tests don't affect each other.
 public class ForgetUserIntegrationTests
 {
-    // Testdata: Johan (brugeren der glemmes) og Yuki (en anden bruger).
-    // Johan har én observation, én comment og én proposal på Yukis observation.
-    // Yuki har én observation og én comment på Johans observation.
+    // Test data: Johan (the user being forgotten) and Yuki (another user).
+    // Johan has one observation, one comment and one proposal on Yuki's observation.
+    // Yuki has one observation and one comment on Johan's observation.
     private static void Seed(BisonDBContext context)
     {
         var johan = new Author { Name = "Johan", Email = "johan@example.test" };
@@ -39,7 +39,7 @@ public class ForgetUserIntegrationTests
         context.SaveChanges();
     }
 
-    // Kører ForgetUser i sin egen context, så vi bagefter læser frisk fra databasen.
+    // Runs ForgetUser in its own context, so afterwards we read fresh from the database.
     private static void Forget(InMemoryDb db, string email, bool keepObservations)
     {
         using var context = db.CreateContext();
@@ -66,7 +66,7 @@ public class ForgetUserIntegrationTests
         Assert.Equal(DtoMapper.DeletedUserName, DtoMapper.ToObservationDto(observation).AuthorName);
         Assert.True(DtoMapper.ToObservationDto(observation).IsAuthorDeleted);
 
-        // Yukis comment på observationen er der stadig, fordi observationen er online.
+        // Yuki's comment on the observation is still there, because the observation is online.
         Assert.Contains(assertContext.Comments, c => c.Text == "Yukis comment");
     }
 
@@ -80,12 +80,12 @@ public class ForgetUserIntegrationTests
         // act
         Forget(db, "johan@example.test", keepObservations: false);
 
-        // assert - query filteret skjuler de soft-deletede posts.
+        // assert - the query filter hides the soft-deleted posts.
         using var assertContext = db.CreateContext();
         Assert.DoesNotContain(assertContext.Observations, o => o.Text == "Johans observation");
         Assert.DoesNotContain(assertContext.Comments, c => c.Text == "Yukis comment");
 
-        // Rækken findes stadig i databasen (soft delete), men er markeret som slettet og uden forfatter.
+        // The row still exists in the database (soft delete), but is marked as deleted and without an author.
         var deleted = assertContext.Observations
             .IgnoreQueryFilters()
             .Single(o => o.Text == "Johans observation");
@@ -108,14 +108,14 @@ public class ForgetUserIntegrationTests
         // assert
         using var assertContext = db.CreateContext();
 
-        // Navn og e-mail er slettet rigtigt (ikke kun skjult).
+        // Name and e-mail are actually deleted (not just hidden).
         Assert.DoesNotContain(assertContext.Authors, a => a.Name == "Johan");
 
-        // Johans comment og proposal er skjult.
+        // Johan's comment and proposal are hidden.
         Assert.DoesNotContain(assertContext.Comments, c => c.Text == "Johans comment");
         Assert.DoesNotContain(assertContext.Proposals, p => p.Text == "Johans proposal");
 
-        // Yuki og Yukis observation er ikke påvirket.
+        // Yuki and Yuki's observation are not affected.
         Assert.Contains(assertContext.Authors, a => a.Name == "Yuki");
         Assert.Contains(assertContext.Observations, o => o.Text == "Yukis observation");
     }
@@ -127,7 +127,7 @@ public class ForgetUserIntegrationTests
         using var db = new InMemoryDb();
         using (var context = db.CreateContext()) Seed(context);
 
-        // act - en bruger, der aldrig har skrevet noget, har ingen Author-række.
+        // act - a user who has never written anything has no Author row.
         Forget(db, "Ukendt", keepObservations: false);
 
         // assert
@@ -139,7 +139,7 @@ public class ForgetUserIntegrationTests
     [Fact]
     public void ForgetUser_TwoAuthorsSameName_OnlyRemovesTheOneWithThatEmail()
     {
-        // arrange: to "Line" med forskellig e-mail, hver med en observation
+        // arrange: two "Line"s with different e-mails, each with an observation
         using var db = new InMemoryDb();
         using (var context = db.CreateContext())
         {
@@ -153,7 +153,7 @@ public class ForgetUserIntegrationTests
         // act
         Forget(db, "line1@test.dk", keepObservations: false);
 
-        // assert: kun Line2 er tilbage, og hendes observation er urørt
+        // assert: only Line2 is left, and her observation is untouched
         using var assertContext = db.CreateContext();
         var remaining = Assert.Single(assertContext.Authors.ToList());
         Assert.Equal("line2@test.dk", remaining.Email);

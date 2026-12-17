@@ -195,7 +195,7 @@ public class FuzzTests
 
     public List<Observation> GetAllObservations() => _observations;
 
-    // Disse testklasser bruges til andre funktioner end oprettelse.
+    // These test classes are used for functions other than creation.
         public IReadOnlyList<Taxon> GetTaxons() =>
         throw new NotImplementedException();
     }

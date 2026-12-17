@@ -10,7 +10,7 @@
 }
 
 <div>
-    @* Vis formularen, når brugeren ser sin egen oversigt. *@
+    @* Show the form when the user is viewing their own overview. *@
     @if (Model.IsOwnTimeline)
     {
         <h2>My Observations</h2>
@@ -18,7 +18,7 @@
     }
     else
     {
-        @* Behold forfatterens navn i overskriften på andres oversigter. *@
+        @* Keep the author's name in the heading on other people's overviews. *@
         <h2>@(routeName)'s Observations</h2>
     }
 

@@ -1,8 +1,8 @@
 @model string
 @{
-    // Lav et link til licensens side på creativecommons.org ud fra teksten,
-    // fx "CC BY-SA 4.0" → https://creativecommons.org/licenses/by-sa/4.0/
-    // CC0 er ikke en "licenses"-side, men ligger under publicdomain.
+    // Make a link to the license's page on creativecommons.org from the text,
+    // e.g. "CC BY-SA 4.0" → https://creativecommons.org/licenses/by-sa/4.0/
+    // CC0 is not a "licenses" page, but is under publicdomain.
     var parts = Model.Split(' ');
     string? url = null;
 

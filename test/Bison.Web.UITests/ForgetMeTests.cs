@@ -2,11 +2,11 @@ using Microsoft.Playwright;
 
 namespace Bison.Web.UITests;
 
-// End-to-end-tests af "Forget me!": registrér, opret en observation, glem brugeren og tjek resultatet.
+// End-to-end tests of "Forget me!": register, create an observation, forget the user and check the result.
 //
-// Alle UI-tests deler én Bison-server og én database (se BisonServer). Hvis vi glemte seed-brugeren
-// edka@itu.dk, ville de andre tests ikke længere kunne logge ind. Derfor registrerer hver test sin egen
-// nye bruger med en unik e-mail.
+// All UI tests share one Bison server and one database (see BisonServer). If we forgot the seed user
+// edka@itu.dk, the other tests would no longer be able to log in. Therefore each test registers its own
+// new user with a unique e-mail.
 public class ForgetMeTests : BisonPageTest
 {
     private const string Password = "forgetme123";
@@ -21,16 +21,16 @@ public class ForgetMeTests : BisonPageTest
         // act
         await ForgetMeAsync(keepObservations: true);
 
-        // assert - brugeren er logget ud og sendt til forsiden.
+        // assert - the user is logged out and sent to the front page.
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Login", Exact = true })).ToBeVisibleAsync();
 
-        // Observationen er stadig online, men vises som "deleted user" og ikke som et link.
+        // The observation is still online, but is shown as "deleted user" and not as a link.
         var observation = Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = text });
         await Expect(observation).ToContainTextAsync("deleted user");
         await Expect(observation).Not.ToContainTextAsync(email);
         await Expect(observation.GetByRole(AriaRole.Link, new() { Name = "deleted user" })).ToHaveCountAsync(0);
 
-        // Login-brugeren er slettet, så man kan ikke logge ind igen.
+        // The login user is deleted, so you can't log in again.
         await AssertCannotLogInAsync(email);
     }
 
@@ -41,7 +41,7 @@ public class ForgetMeTests : BisonPageTest
         var email = await RegisterNewUserAsync();
         var text = await CreateObservationAsync();
 
-        // act - "No, delete my observations" er valgt som standard.
+        // act - "No, delete my observations" is selected by default.
         await ForgetMeAsync(keepObservations: false);
 
         // assert
@@ -51,14 +51,14 @@ public class ForgetMeTests : BisonPageTest
         await AssertCannotLogInAsync(email);
     }
 
-    // Registrerer en ny bruger med en unik e-mail. RequireConfirmedAccount er false, så man logges ind med det samme.
+    // Registers a new user with a unique e-mail. RequireConfirmedAccount is false, so you are logged in immediately.
     private async Task<string> RegisterNewUserAsync()
     {
         var email = $"forgetme-{Guid.NewGuid():N}@example.test";
 
         await Page.GotoAsync("/Identity/Account/Register");
         await Page.GetByLabel("Email").FillAsync(email);
-        // Exact, fordi "Password" ellers også matcher "Confirm Password".
+        // Exact, because "Password" would otherwise also match "Confirm Password".
         await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(Password);
         await Page.GetByLabel("Confirm Password").FillAsync(Password);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Register" }).ClickAsync();
@@ -67,7 +67,7 @@ public class ForgetMeTests : BisonPageTest
         return email;
     }
 
-    // Opretter en observation med en unik tekst, så testen kan finde netop den på forsiden.
+    // Creates an observation with a unique text, so the test can find exactly that one on the front page.
     private async Task<string> CreateObservationAsync()
     {
         var text = $"Forget-me test {Guid.NewGuid():N}";
@@ -81,7 +81,7 @@ public class ForgetMeTests : BisonPageTest
         return text;
     }
 
-    // Går fra AboutMe via den røde knap til bekræftelsessiden og bekræfter.
+    // Goes from AboutMe via the red button to the confirmation page and confirms.
     private async Task ForgetMeAsync(bool keepObservations)
     {
         await Page.GotoAsync("/AboutMe");

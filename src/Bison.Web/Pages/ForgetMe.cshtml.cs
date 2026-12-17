@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Bison.Web.Pages;
 
-// Bekræftelsessiden for "Forget me!". Kræver login, ligesom AboutMe.
+// The confirmation page for "Forget me!". Requires login, just like AboutMe.
 [Authorize]
 public class ForgetMeModel : PageModel
 {
@@ -15,8 +15,8 @@ public class ForgetMeModel : PageModel
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
 
-    // Brugerens valg i formularen. [BindProperty] gør, at værdien fra POST bindes hertil.
-    // Standard er false: opgaven siger, at observationerne slettes, "unless selected otherwise".
+    // The user's choice in the form. [BindProperty] makes the value from the POST bind to this.
+    // Default is false: the assignment says the observations are deleted "unless selected otherwise".
     [BindProperty]
     public bool KeepObservations { get; set; }
 
@@ -36,20 +36,20 @@ public class ForgetMeModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        // Finder login-brugeren (IdentityUser) ud fra cookien.
+        // Finds the login user (IdentityUser) from the cookie.
         var user = await _userManager.GetUserAsync(User);
         if (user is null)
         {
-            // Brugeren findes ikke længere (fx allerede slettet): log ud for en sikkerheds skyld.
+            // The user no longer exists (e.g. already deleted): log out to be safe.
             await _signInManager.SignOutAsync();
             return RedirectToPage("/Public");
         }
 
-        // 1) Anonymiser forfatteren (navn, e-mail, comments, proposals og evt. observationer).
-        //    Author er koblet til login-brugeren via navnet, ligesom resten af appen.
+        // 1) Anonymize the author (name, e-mail, comments, proposals and possibly observations).
+        //    Author is linked to the login user via the name, like the rest of the app.
         _activity.ForgetUser(user.Email ?? "", KeepObservations);
 
-        // 2) Slet login-brugeren. Cascade delete fjerner også likes, roller og eksterne logins (fx GitHub).
+        // 2) Delete the login user. Cascade delete also removes likes, roles and external logins (e.g. GitHub).
         var result = await _userManager.DeleteAsync(user);
         if (!result.Succeeded)
         {
@@ -60,7 +60,7 @@ public class ForgetMeModel : PageModel
             return Page();
         }
 
-        // 3) Log ud, så login-cookien fjernes, og send brugeren til forsiden.
+        // 3) Log out so the login cookie is removed, and send the user to the front page.
         await _signInManager.SignOutAsync();
         return RedirectToPage("/Public");
     }

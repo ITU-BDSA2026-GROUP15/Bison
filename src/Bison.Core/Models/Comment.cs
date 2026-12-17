@@ -1,9 +1,6 @@
 namespace Bison.Core.Models;
 
 
-//sådan skriver man sub og super klasser!
-// sub : super!
-
 // Represents a comment that inherits common properties from Post.
 public class Comment : Post {
     // Identifies the observation this comment belongs to.

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Bison.Web.Pages;
 
-// Kræver login, også hvis nogen sender en POST direkte til siden.
+// Requires login, also if someone sends a POST directly to the page.
 [Authorize]
 public class CreateProposalModel : PageModel
 {
@@ -21,7 +21,7 @@ public class CreateProposalModel : PageModel
         _service = service;
     }
 
-    // Razor Pages læser værdierne fra formularen.
+    // Razor Pages reads the values from the form.
     [BindProperty]
     [Required(ErrorMessage = "Write your proposal.")]
     public string Text { get; set; } = "";
@@ -36,7 +36,7 @@ public class CreateProposalModel : PageModel
 
     public IActionResult OnPost()
     {
-        // Hent forfatteren fra den indloggede bruger.
+        // Get the author from the logged-in user.
         var authorName = User.Identity?.Name;
 
         if (string.IsNullOrWhiteSpace(authorName))
@@ -55,13 +55,13 @@ public class CreateProposalModel : PageModel
             return ShowForm();
         }
 
-        // Vis brugerens oversigt efter gemning.
+        // Show the user's overview after saving.
         return RedirectToPage("/ObservationDetails", new { id = ObservationId });
     }
 
     private PageResult ShowForm()
     {
-        // Hent listen igen, så brugeren kan rette formularen.
+        // Load the list again so the user can correct the form.
         Taxons = _service.GetTaxons();
         return Page();
     }

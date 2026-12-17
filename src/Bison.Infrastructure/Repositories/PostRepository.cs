@@ -273,7 +273,7 @@ namespace Bison.Infrastructure.Repositories
 
         public IReadOnlyList<Taxon> GetTaxons()
         {
-            // Formularen skal kun læse taxonerne, så EF behøver ikke spore dem.
+            // The form only needs to read the taxons, so EF does not need to track them.
             return _context.Taxons
                 .AsNoTracking()
                 .OrderBy(taxon => taxon.VernacularName ?? taxon.dwc_TaxonID)

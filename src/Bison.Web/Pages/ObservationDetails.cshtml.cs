@@ -10,7 +10,7 @@ public class ObservationDetailsModel : PageModel
 {
     private readonly IObservationService _service;
 
-    //der returneres kun en enkelt observation så den behøver i princippet ikke være en liste
+    //only a single observation is returned, so in principle it doesn't need to be a list
     public ObservationDto? ObservationDetails { get; set; }
     public List<CommentDto> Comments { get; set; } = new();
     public List<ProposalDto> Proposals { get; set; } = new();
@@ -21,7 +21,7 @@ public IReadOnlyList<Taxon> Taxons { get; set; } = new List<Taxon>();
     {
         _service = service;
     }
-    //[FromQuery] læser page fra URL’en, fra starten på 1.
+    //[FromQuery] reads page from the URL, starting at 1.
     public ActionResult OnGet(int? id)
     {
             if (id is null)

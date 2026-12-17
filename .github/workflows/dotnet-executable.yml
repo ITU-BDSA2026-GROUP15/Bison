@@ -70,7 +70,7 @@ jobs:
     - name: Zip files
       # the '|' indicates that everything after is treated as a single-line, but keeps format
       # it's a simple formatting issue that makes sure the input is handled correctly
-      # run expects a single-line så using '|' ensures that the lines are run after each other
+      # run expects a single-line so using '|' ensures that the lines are run after each other
       # the command itself: we go inside said folder (cd ...),
       # then zip it recursively (-r) to include ALL files and subfolders
       # then we define the destination (../../bison-xxx)

@@ -1,19 +1,19 @@
 namespace Bison.Core.Models;
 
-// C#-implementeringen af {:extern}-klassen Observation fra src/Bison.Infrastructure/Dafny/dafnyModels.dfy.
+// The C# implementation of the {:extern} class Observation from src/Bison.Infrastructure/Dafny/dafnyModels.dfy.
 public class DafnyObservation
 {
-    // Den originale observation.
+    // The original observation.
     public Observation Observation { get; }
 
     public DafnyObservation(Observation observation)
     {
-        // Dafny-typer kan aldrig være null, så vi fejler tidligt (i konstruktøren), hvis der er en fejl.
+        // Dafny types can never be null, so we fail early (in the constructor) if there is an error.
         Observation = observation ?? throw new ArgumentNullException(nameof(observation));
     }
 
-    // Kaldes af den genererede FilterBy-kode. Kaster en fejl, hvis Taxon ikke er indlæst fra databasen
-    // (fx med .Include(o => o.Taxon)), i stedet for at returnere null.
+    // Called by the generated FilterBy code. Throws an error if Taxon has not been loaded from the database
+    // (e.g. with .Include(o => o.Taxon)), instead of returning null.
     public DafnyTaxon getTaxon()
     {
         return new DafnyTaxon(Observation.Taxon);

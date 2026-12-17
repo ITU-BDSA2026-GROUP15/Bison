@@ -19,7 +19,7 @@ namespace Bison.Infrastructure.Data
         public DbSet<Author> Authors => Set<Author>();
         public DbSet<Taxon> Taxons => Set<Taxon>();
 
-        //Giver adgang til at hente, tilføje og fjerne likes via EF Core.
+        //Gives access to loading, adding and removing likes via EF Core.
         public DbSet<ObservationLike> ObservationLikes => Set<ObservationLike>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -42,11 +42,11 @@ namespace Bison.Infrastructure.Data
                 .HasOne(p => p.Author) //Each post has one related thing accessed by the Author, aka one-to-one
                 .WithMany(a => a.Posts) //Each Author has a related thing to a collection of posts, aka one-to-many
                 .HasForeignKey(p => p.AuthorId) //Using author as a navigation property
-                .IsRequired(false) // En post kan eksistere uden forfatter ("deleted user").
-                .OnDelete(DeleteBehavior.SetNull); // Slettes en Author, kobles posts fra i stedet for at blive slettet.
+                .IsRequired(false) // A post can exist without an author ("deleted user").
+                .OnDelete(DeleteBehavior.SetNull); // If an Author is deleted, the posts are detached instead of being deleted.
 
-            // Global query filter (Lock 12.4.4): soft-deletede posts bliver aldrig hentet,
-            // medmindre man eksplicit skriver .IgnoreQueryFilters().
+            // Global query filter (Lock 12.4.4): soft-deleted posts are never loaded,
+            // unless you explicitly write .IgnoreQueryFilters().
             modelBuilder.Entity<Post>()
                 .HasQueryFilter(p => !p.IsDeleted);
 
@@ -91,8 +91,8 @@ namespace Bison.Infrastructure.Data
            .WithMany(o=> o.likes)
            .HasForeignKey(like => like.ObservationId);
 
-           // Matcher query filteret på Post: likes på en soft-deletet observation skal heller ikke hentes.
-           // Uden dette advarer EF Core, fordi en like ellers kunne pege på en "usynlig" observation.
+           // Matches the query filter on Post: likes on a soft-deleted observation should not be loaded either.
+           // Without this, EF Core warns, because a like could otherwise point to an "invisible" observation.
            likes.HasQueryFilter(like => !like.Observation.IsDeleted);
 
 

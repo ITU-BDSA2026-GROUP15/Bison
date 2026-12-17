@@ -1,8 +1,5 @@
 namespace Bison.Core.Models;
 
-// ARVER AL Fra POST!
-
-//ENGELSK FOR AT VÆRE GO'
 // Represents a proposed taxon identification and inherits common properties from Post.
 public class Proposal : Post {
     // Identifies the observation this proposal belongs to.

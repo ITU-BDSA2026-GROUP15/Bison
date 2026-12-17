@@ -3,17 +3,17 @@ using System.Text;
 
 namespace Bison.Web.UITests;
 
-// [SetUpFixture] betyder, at NUnit kører [OneTimeSetUp] én gang før alle tests i dette namespace
-// og [OneTimeTearDown] én gang efter dem. Bison skal altså kun starte én gang pr. testkørsel.
+// [SetUpFixture] means that NUnit runs [OneTimeSetUp] once before all tests in this namespace
+// and [OneTimeTearDown] once after them. So Bison only has to start once per test run.
 //
-// Bison kører som sin egen proces, fordi browseren skal bruge en rigtig netværksport.
-// WebApplicationFactory (som i Bison.Tests) kører appen uden en port, så Chromium ikke kan nå den.
+// Bison runs as its own process, because the browser needs a real network port.
+// WebApplicationFactory (as in Bison.Tests) runs the app without a port, so Chromium can't reach it.
 [SetUpFixture]
 public class BisonServer
 {
     public const string BaseUrl = "http://127.0.0.1:5299";
 
-    // Bison skal køre i samme konfiguration som testene: Debug i PR-workflowet og Release i release-workflowet.
+    // Bison must run in the same configuration as the tests: Debug in the PR workflow and Release in the release workflow.
 #if DEBUG
     private const string BuildConfiguration = "Debug";
 #else
@@ -28,12 +28,12 @@ public class BisonServer
     [OneTimeSetUp]
     public async Task StartAsync()
     {
-        // Testene får deres egen database, så de aldrig rører din lokale bison.db.
+        // The tests get their own database, so they never touch your local bison.db.
         _databaseFolder = Path.Combine(Path.GetTempPath(), "bison-uitests-" + Guid.NewGuid());
         Directory.CreateDirectory(_databaseFolder);
 
-        // --no-build: testprojektet har allerede bygget Bison (se ProjectReference i .csproj).
-        // --no-launch-profile: ellers ville launchSettings.json bestemme porten i stedet for os.
+        // --no-build: the test project has already built Bison (see ProjectReference in .csproj).
+        // --no-launch-profile: otherwise launchSettings.json would decide the port instead of us.
         var startInfo = new ProcessStartInfo("dotnet", $"run --no-build --no-launch-profile --configuration {BuildConfiguration}")
         {
             WorkingDirectory = Path.Combine(FindRepositoryRoot(), "src", "Bison.Web"),
@@ -56,7 +56,7 @@ public class BisonServer
     {
         if (_process is { HasExited: false })
         {
-            // entireProcessTree, fordi 'dotnet run' starter selve Bison som en underproces.
+            // entireProcessTree, because 'dotnet run' starts Bison itself as a child process.
             _process.Kill(entireProcessTree: true);
             _process.WaitForExit();
         }
@@ -69,7 +69,7 @@ public class BisonServer
         }
     }
 
-    // 'dotnet run' vender tilbage med det samme, så vi spørger, indtil Bison er klar til at svare.
+    // 'dotnet run' returns immediately, so we keep asking until Bison is ready to respond.
     private async Task WaitUntilServerRespondsAsync()
     {
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
@@ -79,7 +79,7 @@ public class BisonServer
         {
             if (_process!.HasExited)
             {
-                _process.WaitForExit(); // sikrer, at den sidste stderr-tekst er nået frem
+                _process.WaitForExit(); // makes sure the last stderr text has arrived
                 throw new InvalidOperationException(
                 $"Bison exited during startup (exit code {_process.ExitCode}):{Environment.NewLine}{_errorOutput}");
             }
@@ -94,7 +94,7 @@ public class BisonServer
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
             {
-                // Bison svarer ikke endnu, så vi prøver igen.
+                // Bison isn't responding yet, so we try again.
             }
 
             await Task.Delay(250);
@@ -103,7 +103,7 @@ public class BisonServer
         throw new TimeoutException("Bison failed to respond within 60 seconds.");
     }
 
-    // Testene kører fra bin/Debug/net8.0, så vi går op gennem mapperne, til vi finder roden af repoet.
+    // The tests run from bin/Debug/net8.0, so we go up through the folders until we find the root of the repo.
     private static string FindRepositoryRoot()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);

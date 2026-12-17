@@ -3,7 +3,7 @@
 <div class="observationbox">
     <h3>What did you see, @(User.Identity?.Name)?</h3>
 
-    @* Share sender tekst og taxon til CreateObservationModel.OnPost(). *@
+    @* Share sends text and taxon to CreateObservationModel.OnPost(). *@
     <form method="post" asp-page="/CreateObservation" enctype="multipart/form-data">
         <div asp-validation-summary="All"></div>
 
@@ -14,7 +14,7 @@
             required = "required"
         })
 
-        @* Vis navnet på taxonet, men send dets ID. *@
+        @* Show the name of the taxon, but send its ID. *@
         <label for="observation-taxon">Taxon</label>
         @Html.DropDownList(
             "TaxonId",
@@ -33,7 +33,7 @@
         <label for="observation-picture">Add picture (optional)</label>
         <input type="file" id="observation-picture" name="Picture" accept="image/*" />
 
-        @* Licensen er påkrævet, når der er valgt et billede. Tjekkes i CreateObservationModel.OnPostAsync(). *@
+        @* The license is required when a picture has been chosen. Checked in CreateObservationModel.OnPostAsync(). *@
         <label for="observation-license">License for the picture (required if you add a picture)</label>
         @Html.DropDownList(
             "License",

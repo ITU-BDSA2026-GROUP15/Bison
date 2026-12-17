@@ -22,7 +22,7 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 
-  <!-- Sørger for, at Bison bliver bygget, før testene starter den. Testene bruger ikke koden direkte. -->
+  <!-- Makes sure Bison is built before the tests start it. The tests don't use the code directly. -->
   <ItemGroup>
     <ProjectReference Include="../../src/Bison.Web/Bison.Web.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

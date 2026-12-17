@@ -4,31 +4,31 @@ using Bison.Infrastructure.Data;
 
 namespace Bison.Tests;
 
-// IClassFixture gør, at alle tests i klassen deler én in-memory database og én webapp.
-// Det er sikkert, fordi testene kun læser data.
+// IClassFixture makes all tests in the class share one in-memory database and one webapp.
+// This is safe because the tests only read data.
 public class PaginationTests : IClassFixture<InMemoryDb>
 {
     private readonly HttpClient _client;
 
     public PaginationTests(InMemoryDb db)
     {
-        // Testdata skal ind FØR appen starter. Program.cs seeder kun databasen,
-        // hvis der ikke allerede findes forfattere og posts.
+        // Test data must go in BEFORE the app starts. Program.cs only seeds the database
+        // if there are no authors and posts already.
         using (var context = db.CreateContext())
         {
-            // Constructoren kører for hver test, men databasen deles.
-            // Derfor seeder vi kun, hvis databasen er tom.
+            // The constructor runs for each test, but the database is shared.
+            // Therefore we only seed if the database is empty.
             if (!context.Authors.Any())
             {
                 SeedData(context);
             }
         }
 
-        // Klienten sender HTTP-kald til testappen uden en rigtig netværksport.
+        // The client sends HTTP requests to the test app without a real network port.
         _client = db.CreateWebApp().CreateClient();
     }
 
-    // Lægger 69 observationer ind: 65 fra Peter og 4 fra Paul.
+    // Inserts 69 observations: 65 from Peter and 4 from Paul.
     private static void SeedData(BisonDBContext context)
     {
         var peter = new Author
@@ -64,54 +64,54 @@ public class PaginationTests : IClassFixture<InMemoryDb>
         context.SaveChanges();
     }
 
-    // Henter en side og returnerer numrene fra testobservationernes tekster.
+    // Gets a page and returns the numbers from the test observations' texts.
     private async Task<int[]> GetIds(string url)
     {
         var response = await _client.GetAsync(url);
 
-        // Testen fejler, hvis serveren svarer med en fejlkode.
+        // The test fails if the server responds with an error code.
         response.EnsureSuccessStatusCode();
 
         var html = await response.Content.ReadAsStringAsync();
 
-        // Finder fx PAGETEST_065 og omdanner 065 til tallet 65.
+        // Finds e.g. PAGETEST_065 and converts 065 to the number 65.
         return Regex.Matches(html, @"PAGETEST_(\d{3})")
             .Cast<Match>()
             .Select(match => int.Parse(match.Groups[1].Value))
             .ToArray();
     }
 
-    // Theory kører samme test for hvert sæt InlineData.
+    // Theory runs the same test for each set of InlineData.
     [Theory]
     [InlineData("/obs", 69)]
     [InlineData("/obs/Peter", 65)]
     public async Task Pages_ReturnCorrectObservationsWithoutOverlap(
         string route, int total)
     {
-        // Henter fire sider fra den valgte tidslinje.
+        // Gets four pages from the chosen timeline.
         var page1 = await GetIds($"{route}?page=1");
         var page2 = await GetIds($"{route}?page=2");
         var page3 = await GetIds($"{route}?page=3");
         var page4 = await GetIds($"{route}?page=4");
 
-        // De første to sider skal være fulde.
+        // The first two pages must be full.
         Assert.Equal(32, page1.Length);
         Assert.Equal(32, page2.Length);
 
-        // Side 3 indeholder resten: 5 offentligt eller 1 for Peter.
+        // Page 3 contains the rest: 5 publicly or 1 for Peter.
         Assert.Equal(total - 64, page3.Length);
 
-        // Der er ingen observationer tilbage på side 4.
+        // There are no observations left on page 4.
         Assert.Empty(page4);
 
-        // Samler resultaterne fra de tre sider.
+        // Combines the results from the three pages.
         var allIds = page1.Concat(page2).Concat(page3).ToArray();
 
-        // Distinct fjerner dubletter. Antallet skal stadig være totalen.
+        // Distinct removes duplicates. The count must still be the total.
         Assert.Equal(total, allIds.Distinct().Count());
 
-        // Datoerne er ens, så observationerne skal stå efter faldende id.
-        // Sammenligningen opdager også manglende eller forkerte observationer.
+        // The dates are the same, so the observations must be ordered by descending id.
+        // The comparison also detects missing or wrong observations.
         var expected = Enumerable.Range(1, total).Reverse().ToArray();
         Assert.Equal(expected, allIds);
     }
@@ -121,7 +121,7 @@ public class PaginationTests : IClassFixture<InMemoryDb>
     [InlineData("/obs/Peter")]
     public async Task MissingPage_ReturnsSameAsPageOne(string route)
     {
-        // Sammenligner URL'en uden sidetal med en eksplicit side 1.
+        // Compares the URL without a page number to an explicit page 1.
         var defaultPage = await GetIds(route);
         var explicitPage = await GetIds($"{route}?page=1");
 
@@ -133,17 +133,17 @@ public class PaginationTests : IClassFixture<InMemoryDb>
     {
         var ids = await GetIds("/obs/Paul");
 
-        // Paul har kun disse fire observationer.
+        // Paul only has these four observations.
         Assert.Equal(new[] { 69, 68, 67, 66 }, ids);
 
-        // Derfor skal hans anden side være tom.
+        // Therefore his second page must be empty.
         Assert.Empty(await GetIds("/obs/Paul?page=2"));
     }
 
     [Fact]
     public async Task UnknownAuthor_ReturnsEmptyPage()
     {
-        // En forfatter uden observationer skal give en tom side uden fejl.
+        // An author without observations must give an empty page without errors.
         Assert.Empty(await GetIds("/obs/Unknown"));
     }
 }

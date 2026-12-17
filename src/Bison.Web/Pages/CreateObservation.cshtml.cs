@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Bison.Web.Pages;
 
-// Kræver login, også hvis nogen sender en POST direkte til siden.
+// Requires login, also if someone sends a POST directly to the page.
 [Authorize]
 public class CreateObservationModel : PageModel
 {
@@ -21,7 +21,7 @@ public class CreateObservationModel : PageModel
         _pictureStorage = pictureStorage;
     }
 
-    // Razor Pages læser værdierne fra formularen.
+    // Razor Pages reads the values from the form.
     [BindProperty]
     [Required(ErrorMessage = "Write what you observed.")]
     public string Text { get; set; } = "";
@@ -33,7 +33,7 @@ public class CreateObservationModel : PageModel
     [BindProperty]
     public IFormFile? Picture { get; set; }
 
-    // Den Creative Commons-licens, brugeren har valgt til billedet.
+    // The Creative Commons license the user has chosen for the picture.
     [BindProperty]
     public string? License { get; set; }
 
@@ -47,7 +47,7 @@ public class CreateObservationModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        // Hent forfatteren fra den indloggede bruger.
+        // Get the author from the logged-in user.
         var authorName = User.Identity?.Name;
 
         if (string.IsNullOrWhiteSpace(authorName))
@@ -87,13 +87,13 @@ public class CreateObservationModel : PageModel
             return ShowForm();
         }
 
-        // Vis brugerens oversigt efter gemning.
+        // Show the user's overview after saving.
         return RedirectToPage("/UserTimeline", new { author = authorName });
     }
 
     private PageResult ShowForm()
     {
-        // Hent listen igen, så brugeren kan rette formularen.
+        // Load the list again so the user can correct the form.
         Taxons = _service.GetTaxons();
         return Page();
     }

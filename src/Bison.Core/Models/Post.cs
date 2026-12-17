@@ -1,6 +1,6 @@
 namespace Bison.Core.Models;
 
-// Fælles egenskaber for observations, comments & proposals.
+// Shared properties for observations, comments & proposals.
 
 // abstract so we can not make just a "post" but an Observation, Comment or Proposal
 public abstract class Post {
@@ -10,13 +10,13 @@ public abstract class Post {
     public DateTime TimeStamp { get; set; }
 
     // Identifies the author who wrote this post.
-    // Nullable, så en post kan kobles fra forfatteren, når brugeren bruger "Forget me!".
-    // Null betyder, at posten vises som "deleted user".
+    // Nullable, so a post can be detached from the author when the user uses "Forget me!".
+    // Null means the post is shown as "deleted user".
     public int? AuthorId { get; set; }
-    // Reference to the author who wrote this post. Null hvis forfatteren er glemt.
+    // Reference to the author who wrote this post. Null if the author has been forgotten.
     public Author? Author { get; set; }
 
-    // Soft delete (Lock, afsnit 12.4.4): i stedet for at slette rækken markerer vi den som slettet.
-    // Et filter i BisonDBContext sørger for, at slettede posts aldrig hentes.
+    // Soft delete (Lock, section 12.4.4): instead of deleting the row, we mark it as deleted.
+    // A filter in BisonDBContext makes sure deleted posts are never loaded.
     public bool IsDeleted { get; set; }
 }

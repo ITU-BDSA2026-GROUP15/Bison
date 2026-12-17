@@ -12,10 +12,10 @@ public class UserTimelineModel : PageModel
 
     public List<ObservationDto> Observations { get; set; } = new();
 
-    // Angiver, om den indloggede bruger ser sin egen oversigt.
+    // Indicates whether the logged-in user is viewing their own overview.
     public bool IsOwnTimeline { get; private set; }
 
-    // Indeholder valgmulighederne til observationsformularen.
+    // Contains the options for the observation form.
     public IReadOnlyList<Taxon> Taxons { get; private set; } =
         Array.Empty<Taxon>();
 
@@ -23,16 +23,16 @@ public class UserTimelineModel : PageModel
     {
         _service = service;
     }
-    //[FromQuery] læser page fra URL’en, fra starten på 1.
+    //[FromQuery] reads page from the URL, starting at 1.
     public IActionResult OnGet(string author, [FromQuery]int page = 1)
     {
         Observations = _service.GetObservationsFromAuthor(author, Math.Max(1,page));
 
-        // Sammenlign login-navnet med forfatteren i URL'en.
+        // Compare the login name with the author in the URL.
         IsOwnTimeline = User.Identity?.IsAuthenticated == true &&
             string.Equals(User.Identity.Name, author, StringComparison.Ordinal);
 
-        // Hent kun taxoner, når formularen skal vises på brugerens egen oversigt.
+        // Only load taxons when the form is to be shown on the user's own overview.
         if (IsOwnTimeline)
         {
             Taxons = _service.GetTaxons();
