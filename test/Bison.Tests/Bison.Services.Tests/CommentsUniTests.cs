@@ -36,7 +36,7 @@ public class CommentsUnitTests
         // expect the service to return true and send a comment
         // also expect the repo to call Save()
 
-        //same betyder, at det er den samme instans af objektet, som vi forventer.
+        //same means that it is the same instance of the object that we expect.
         Assert.True(comment,"Comment was created successfully");
         var c = Assert.IsType<Comment>(repository.InsertedPost);
         Assert.Same(author, c.Author);
@@ -205,7 +205,7 @@ public class CommentsUnitTests
         var comment = service.TryCreateComment(author.Name, author.Email, "COMMENT TEST", o.PostId);
 
         // assert
-        //same betyder, at det er den samme instans af objektet, som vi forventer.
+        //same means that it is the same instance of the object that we expect.
         Assert.True(comment,"Comment was created successfully");
         var c = Assert.IsType<Comment>(repository.InsertedPost);
         Assert.Same(author, c.Author);

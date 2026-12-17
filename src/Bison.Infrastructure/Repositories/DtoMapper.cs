@@ -6,7 +6,7 @@ namespace Bison.Infrastructure.Repositories;
 
 public static class DtoMapper
 {
-    // Det navn, der vises, når en post er koblet fra sin forfatter via "Forget me!" (Author er null).
+    // The name shown when a post has been detached from its author via "Forget me!" (Author is null).
     public const string DeletedUserName = "deleted user";
 
     public static ObservationDto ToObservationDto(Observation o) => new ObservationDto

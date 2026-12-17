@@ -28,19 +28,19 @@ internal sealed class TestRepository : IPostRepository
 
         public Taxon? GetTaxon(int id)
         {
-            // Returnerer taxonet, hvis id matcher.
+            // Returns the taxon if the id matches.
             return id == _taxon.TaxonId ? _taxon : null;
         }
 
         public Author? GetAuthorByName(string name)
         {
-            // Returnerer forfatteren, hvis navnet matcher.
+            // Returns the author if the name matches.
             return name == _author.Name ? _author : null;
         }
 
         public Author? GetAuthorByEmail(string email)
         {
-            // Returnerer forfatteren, hvis navnet matcher.
+            // Returns the author if the name matches.
             return email == _author.Email ? _author : null;
         }
 
@@ -58,22 +58,22 @@ internal sealed class TestRepository : IPostRepository
         }
         public void InsertPost(Post post)
         {
-            // Gemmer den indsatte post til senere kontrol.
+            // Stores the inserted post for later checking.
             InsertedPost = post;
         }
         public void Save()
         {
-            // Marker, at Save er blevet kaldt.
+            // Mark that Save has been called.
             SaveCalled = true;
         }
 
 
         public void Dispose()
         {
-            // Ingen ressourcer at frigive i denne testimplementering.
+            // No resources to release in this test implementation.
         }
 
-          // Disse metoder er kun med for at implementere resten af interfacet, NotImplemtedException derfor.
+          // These methods are only here to implement the rest of the interface, hence NotImplemtedException.
         public IEnumerable<ObservationDto> GetObservations(int page) =>
         throw new NotImplementedException();
 

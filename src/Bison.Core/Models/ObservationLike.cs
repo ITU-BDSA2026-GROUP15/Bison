@@ -4,16 +4,16 @@ namespace Bison.Core.Models;
 
 
 
-//et obervationLike bliver koblet til en person(med et userId) og en Observation.
+//an obervationLike is linked to a person(with a userId) and an Observation.
 
 public class ObservationLike 
 {
-     // Fremmednøgle til den observation, der er liket.
+     // Foreign key to the observation that was liked.
     public int ObservationId{get;set;}
 
-    // Navigationsegenskab, som EF Core kan bruge til at hente observationen.
+    // Navigation property that EF Core can use to load the observation.
     public Observation Observation{get;set;}=null!;
 
-    // ID på den bruger, der gav liket.
+    // ID of the user who gave the like.
     public string UserId {get;set;}=string.Empty;
 }

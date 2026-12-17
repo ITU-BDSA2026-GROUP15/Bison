@@ -4,7 +4,7 @@ using CsvHelper;
 
 namespace Bison.Core;
 
-// i denne klasse læser vi fra csv filen vi fik på learnit, men den er embedded så den skal lige læses ekstra grundigt så at sige
+// in this class we read from the csv file we got on learnit, but it is embedded so it has to be read extra carefully, so to speak
 
 
 /*
@@ -24,32 +24,32 @@ public class Taxonomy
         _taxons = ReadTaxonsFromResource();
     }
 
-    public static List<Taxon> ReadTaxonsFromResource() // returnerer en liste med en taxon record for hver række i joined.csv
+    public static List<Taxon> ReadTaxonsFromResource() // returns a list with a taxon record for each row in joined.csv
     {
-        var assembly = Assembly.GetExecutingAssembly(); // dette skal bruges fordi det er en embedded ressource (i bytes i stedet for bogstaver). det skal vi bruge for at vi ikke kommer til at ændre i filen ved et uheld
+        var assembly = Assembly.GetExecutingAssembly(); // this is needed because it is an embedded resource (in bytes instead of letters). we need this so we don't accidentally change the file
         using var stream = assembly.GetManifestResourceStream("Bison.Core.joined.csv")
-                           ?? throw new InvalidOperationException("Resource not found");  // findes den ikke (forkert navn), får vi null, og så kaster vi en fejl
+                           ?? throw new InvalidOperationException("Resource not found");  // if it doesn't exist (wrong name), we get null, and then we throw an error
 
-        using var reader = new StreamReader(stream);// her begynder vi faktisk at læse filen
+        using var reader = new StreamReader(stream);// here we actually start reading the file
         using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
 
-        var taxons = new List<Taxon>(); // opretter tom liste vi putter alle de forskellige arter osv ind i bagefter
+        var taxons = new List<Taxon>(); // creates an empty list that we put all the different species etc. into afterwards
 
         csv.Read();
         csv.ReadHeader();
 
         while (csv.Read())
         {
-            // ! betyder at vi ved, at feltet aldrig er null
-            // hvis værdierne kan være null, så kører vi den der betingelse ? hvis sand : hvis falsk
+            // ! means that we know the field is never null
+            // if the values can be null, we run that condition ? if true : if false
 
             var taxonId = csv.GetField("dwc:taxonID")!;
             var parentId = string.IsNullOrEmpty(csv.GetField("dwc:parentNameUsageID")) ? null : csv.GetField("dwc:parentNameUsageID");
-            var rank = csv.GetField("dwc:taxonRank")!;                         // det niveau den er fra order til family, genus, species eller subspecies
-            var scientificName = csv.GetField("dwc:scientificName")!;                // det latinske navn
-            var vernacularName = string.IsNullOrEmpty(csv.GetField("dwc:vernacularName")) ? null : csv.GetField("dwc:vernacularName"); // det danske navn
+            var rank = csv.GetField("dwc:taxonRank")!;                         // the level it is at, from order to family, genus, species or subspecies
+            var scientificName = csv.GetField("dwc:scientificName")!;                // the Latin name
+            var vernacularName = string.IsNullOrEmpty(csv.GetField("dwc:vernacularName")) ? null : csv.GetField("dwc:vernacularName"); // the Danish name
 
-            // laver en taxon af de fem felter og lægger den i listen
+            // creates a taxon from the five fields and adds it to the list
             taxons.Add(new Taxon(taxonId, parentId, rank, scientificName, vernacularName));
         }
 
@@ -58,29 +58,29 @@ public class Taxonomy
 
     public Taxon? GetById(string taxonId)
     {
-        return _taxons.FirstOrDefault(t => t.TaxonId == taxonId); // finder den første taxon hvis id matcher
+        return _taxons.FirstOrDefault(t => t.TaxonId == taxonId); // finds the first taxon whose id matches
     }
 
     public Taxon? GetByVernacularName(string name)
     {
-        return _taxons.FirstOrDefault(t => t.VernacularName == name); // finder den første taxon hvis navn matcher
+        return _taxons.FirstOrDefault(t => t.VernacularName == name); // finds the first taxon whose name matches
     }
 
     public Taxon? GetSupertaxon(Taxon taxon)
     {
-        return _taxons.FirstOrDefault(t => t.TaxonId == taxon.ParentId); // finder den første taxon hvis id matcher forælderens id
+        return _taxons.FirstOrDefault(t => t.TaxonId == taxon.ParentId); // finds the first taxon whose id matches the parent's id
     }
 
     public List<Taxon> GetSubtaxa(Taxon taxon)
     {
-        return _taxons.Where(t => t.ParentId == taxon.TaxonId).ToList(); //finder børnene til den taxon man indtaster
+        return _taxons.Where(t => t.ParentId == taxon.TaxonId).ToList(); //finds the children of the taxon you enter
     }
 
     // GetById returns null when the taxon ID does not exist in the taxonomy.
-    // Kontrollerer, om det angivne taxon-ID findes i taksonomien.
+    // Checks whether the given taxon ID exists in the taxonomy.
     public static bool TaxonExists(Taxonomy taxonomy, string taxonId)
     {
-         // Et resultat forskelligt fra null betyder, at taxonet findes.
+         // A result other than null means the taxon exists.
         return taxonomy.GetById(taxonId) is not null;
     }
 

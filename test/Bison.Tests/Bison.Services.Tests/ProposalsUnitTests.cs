@@ -37,7 +37,7 @@ public class ProposalsUnitTests
         // expect the service to return true and send a proposal
         // also expect the repo to call Save()
 
-        //same betyder, at det er den samme instans af objektet, som vi forventer.
+        //same means that it is the same instance of the object that we expect.
         Assert.True(proposal,"Proposal was created successfully");
         var p = Assert.IsType<Proposal>(repository.InsertedPost);
         Assert.Same(taxon, p.Taxon);
@@ -272,7 +272,7 @@ public class ProposalsUnitTests
         var proposal = service.TryCreateProposal(author.Name, author.Email, "PROPOSAL TEST", o.PostId, taxon.TaxonId);
 
         // assert
-        //same betyder, at det er den samme instans af objektet, som vi forventer.
+        //same means that it is the same instance of the object that we expect.
         Assert.True(proposal,"Proposal was created successfully");
         var p = Assert.IsType<Proposal>(repository.InsertedPost);
         Assert.Same(author, p.Author);
@@ -308,7 +308,7 @@ public class ProposalsUnitTests
         var proposal = service.TryCreateProposal("Line", "Line@test.dk", "PROPOSAL TEST", o.PostId,taxon.TaxonId);
 
         // assert
-        //same betyder, at det er den samme instans af objektet, som vi forventer.
+        //same means that it is the same instance of the object that we expect.
         Assert.True(proposal,"Proposal was created successfully");
         var p = Assert.IsType<Proposal>(repository.InsertedPost);
         Assert.NotNull(p.Author);

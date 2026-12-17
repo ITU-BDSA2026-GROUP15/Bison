@@ -13,9 +13,9 @@ public interface IUserActivityService
     List<CommentDto> GetCommentsByEmail(string email);
     List<ProposalDto> GetProposalsByEmail(string email);
 
-    // "Forget me!": anonymiserer alle data om forfatteren.
-    // keepObservations = true: observationerne bliver online, men vises som "deleted user".
-    // keepObservations = false: observationerne soft-deletes også.
+    // "Forget me!": anonymizes all data about the author.
+    // keepObservations = true: the observations stay online but are shown as "deleted user".
+    // keepObservations = false: the observations are soft-deleted as well.
     void ForgetUser(string email, bool keepObservations);
 }
 
@@ -61,10 +61,10 @@ public class UserActivityService : IUserActivityService
     {
         var authorEntity = _context.Authors.FirstOrDefault(a => a.Email == email);
 
-        // Brugeren har aldrig skrevet noget, så der findes ingen Author-række at anonymisere.
+        // The user has never written anything, so there is no Author row to anonymize.
         if (authorEntity is null) return;
 
-        // Alle forfatterens observations, comments og proposals (query filteret springer allerede slettede over).
+        // All of the author's observations, comments and proposals (the query filter already skips deleted ones).
         var posts = _context.Posts
             .Where(p => p.AuthorId == authorEntity.AuthorId)
             .ToList();
@@ -73,7 +73,7 @@ public class UserActivityService : IUserActivityService
 
         foreach (var post in posts)
         {
-            // Kobl posten fra brugeren. Den vises herefter som "deleted user".
+            // Detach the post from the user. From now on it is shown as "deleted user".
             post.AuthorId = null;
             post.Author = null;
 
@@ -81,20 +81,20 @@ public class UserActivityService : IUserActivityService
             {
                 if (!keepObservations)
                 {
-                    // Soft delete (Lock 12.4.4): rækken bliver, men hentes aldrig igen.
+                    // Soft delete (Lock 12.4.4): the row stays, but is never loaded again.
                     post.IsDeleted = true;
                     deletedObservationIds.Add(post.PostId);
                 }
             }
             else
             {
-                // Comments og proposals anonymiseres altid ved (soft) sletning.
+                // Comments and proposals are always anonymized on (soft) deletion.
                 post.IsDeleted = true;
             }
         }
 
-        // Andre brugeres comments og proposals på de slettede observationer skal heller ikke vises længere,
-        // ellers dukker de fx op på deres AboutMe-side, selvom observationen er væk.
+        // Other users' comments and proposals on the deleted observations should not be shown anymore either,
+        // otherwise they show up, e.g., on their AboutMe page even though the observation is gone.
         foreach (var comment in _context.Comments.Where(c => deletedObservationIds.Contains(c.ObservationId)))
         {
             comment.IsDeleted = true;
@@ -105,10 +105,10 @@ public class UserActivityService : IUserActivityService
             proposal.IsDeleted = true;
         }
 
-        // Personlige data (navn og e-mail) slettes rigtigt, ikke kun soft-deletes.
+        // Personal data (name and e-mail) is actually deleted, not just soft-deleted.
         _context.Authors.Remove(authorEntity);
 
-        // Ét SaveChanges = én transaktion: enten sker det hele, eller intet af det. Atomicity fra DB-course
+        // One SaveChanges = one transaction: either all of it happens, or none of it. Atomicity from DB-course
         _context.SaveChanges();
     }
 }

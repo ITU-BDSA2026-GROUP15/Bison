@@ -1,14 +1,14 @@
 namespace Bison.Core.Models;
 
-// C#-implementeringen af {:extern}-klassen Taxon fra src/Bison.Infrastructure/Dafny/dafnyModels.dfy.
+// The C# implementation of the {:extern} class Taxon from src/Bison.Infrastructure/Dafny/dafnyModels.dfy.
 public class DafnyTaxon
 {
-    // Den "rigtige" EF-taxon, som denne Dafny-taxon repræsenterer.
+    // The "real" EF taxon that this Dafny taxon represents.
     public Taxon Taxon { get; }
 
     public DafnyTaxon(Taxon taxon)
     {
-        // Dafny-typer kan aldrig være null, så vi fejler tidligt (i konstruktøren), hvis der er en fejl.
+        // Dafny types can never be null, so we fail early (in the constructor) if there is an error.
         Taxon = taxon ?? throw new ArgumentNullException(nameof(taxon));
     }
 

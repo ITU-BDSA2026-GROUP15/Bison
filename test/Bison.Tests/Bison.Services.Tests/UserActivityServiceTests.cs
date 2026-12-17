@@ -7,17 +7,17 @@ using Xunit;
 namespace Bison.Tests;
 public class UserActivityServiceTests : IDisposable
 {
-    // Hver test får sin egen tomme database, fordi xUnit laver en ny instans pr. test.
+    // Each test gets its own empty database, because xUnit creates a new instance per test.
     private readonly InMemoryDb _db = new();
 
     public void Dispose() => _db.Dispose();
 
-    // ---------- Hjælpemetoder (opretter testdata) ----------
+    // ---------- Helper methods (create test data) ----------
 
     private static Author NewAuthor(string name, string email)
         => new Author { Name = name, Email = email };
 
-    // Hver observation får sin egen Taxon med unikt ID, så de ikke overlapper
+    // Each observation gets its own Taxon with a unique ID, so they don't overlap
     private static Observation AddObservation(BisonDBContext ctx, Author author, string text, DateTime? time = null)
     {
         var obs = new Observation
@@ -55,7 +55,7 @@ public class UserActivityServiceTests : IDisposable
     [Fact]
     public void GetObservationsByEmail_TwoAuthorsSameName_OnlyReturnsOwn()
     {
-        // Arrange: opret data med en context
+        // Arrange: create data with one context
         using (var context = _db.CreateContext())
         {
             AddObservation(context, NewAuthor("Line", "Line1@test.dk"), "fra Line1");
@@ -77,7 +77,7 @@ public class UserActivityServiceTests : IDisposable
     {
         using (var context = _db.CreateContext())
         {
-            // Kommentarerne skal høre til en observation, skrevet af en tredje forfatter.
+            // The comments must belong to an observation written by a third author.
             var obs = AddObservation(context, NewAuthor("Julemanden", "julemanden@test.dk"), "Jeg så 10 rensdyr flyve væk");
             AddComment(context, NewAuthor("Line", "line1@test.dk"), obs, "fra Line1");
             AddComment(context, NewAuthor("Line", "line2@test.dk"), obs, "fra Line2");
@@ -109,7 +109,7 @@ public class UserActivityServiceTests : IDisposable
         Assert.Equal("fra Line1", single.Text);
     }
 
-    // Grænsetilfælde: ukendt e-mail giver tom liste, ikke en fejl.
+    // Edge case: unknown e-mail gives an empty list, not an error.
     [Fact]
     public void GetObservationsByEmail_UnknownEmail_ReturnsEmptyList()
     {
@@ -125,7 +125,7 @@ public class UserActivityServiceTests : IDisposable
         Assert.Empty(result);
     }
 
-    // Nyeste observation skal komme først.
+    // The newest observation must come first.
     [Fact]
     public void GetObservationsByEmail_ReturnsNewestFirst()
     {

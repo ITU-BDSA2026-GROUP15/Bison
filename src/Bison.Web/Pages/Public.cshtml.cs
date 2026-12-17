@@ -25,13 +25,13 @@ public class PublicModel : PageModel
     private readonly IFilterService _filterService;
     public List<ObservationDto> Observations { get; set; } = new();
 
-    //likeStatuses Indeholder antal likes og brugerens like-status for hver observation med likes.
-    // Opslaget bruger observationens ID som nøgle.
+    //likeStatuses Contains the number of likes and the user's like status for each observation with likes.
+    // The lookup uses the observation's ID as the key.
     
     public int CurrentPage {get; set;} = 1;
     public int? CurrentTaxonId {get; set;}
 
-    // Taxonerne, som brugeren kan vælge i formularen.
+    // The taxons the user can choose in the form.
     public IReadOnlyList<Taxon> Taxons { get; private set; } =
         Array.Empty<Taxon>();
 
@@ -43,8 +43,8 @@ public class PublicModel : PageModel
     }
 
 
-    //Razor-siden til at læse sidetallet fra URL’en og sende det videre.
-    //[FromQuery] læser page fra URL’en,
+    //The Razor page for reading the page number from the URL and passing it on.
+    //[FromQuery] reads page from the URL,
     public async Task<IActionResult> OnGet([FromQuery] int page=1, [FromQuery] int? taxonId = null, [FromQuery] string sortOrder = "date")
     {
         CurrentPage = Math.Max(1, page);
@@ -55,13 +55,13 @@ public class PublicModel : PageModel
             ? _filterService.GetObservationsFromTaxon(taxonId.Value, CurrentPage, sortOrder).ToList()
             : _service.GetObservations(CurrentPage, sortOrder);
 
-        // Hent taxonerne til formularens dropdown, hvis brugeren er logget ind.
-        // Besøgende får ikke vist formularen, så for dem forbliver listen tom.
+        // Load the taxons for the form's dropdown if the user is logged in.
+        // Visitors are not shown the form, so for them the list stays empty.
         if (User.Identity?.IsAuthenticated == true)
         {
             Taxons = _service.GetTaxons();
         }
-        // Hent brugerens ID fra login-sessionen. For en gæst er værdien null.
+        // Get the user's ID from the login session. For a guest the value is null.
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         
         await _service.AddLikeStatusesAsync(Observations, currentUserId);
@@ -69,15 +69,15 @@ public class PublicModel : PageModel
         return Page();
     }
 
-    // Kaldes, når formularen med asp-page-handler="Like" sendes.
-    // isLiked er den ønskede tilstand: true for Like, false for Unlike.
+    // Called when the form with asp-page-handler="Like" is submitted.
+    // isLiked is the desired state: true for Like, false for Unlike.
    public async Task<IActionResult> OnPostLikeAsync (int observationId, bool isLiked, int currentPage=1, int? taxonId=null ){
         
-        // Hent brugerens ID fra den aktuelle login-session.
-        // Så kan brugeren kun ændre sit eget like.
+        // Get the user's ID from the current login session.
+        // That way the user can only change their own like.
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        // Håndhæv login på serveren, også hvis nogen sender en POST direkte.
+        // Enforce login on the server, also if someone sends a POST directly.
         if(User.Identity?.IsAuthenticated != true||userId is null)
         {
             return Challenge();
@@ -88,29 +88,29 @@ public class PublicModel : PageModel
             return BadRequest();
         }
 
-        // Vent på, at servicen har gemt eller fjernet liket i databasen.
+        // Wait for the service to have saved or removed the like in the database.
         var success = await _service.SetLikeAsync(
             observationId, userId, isLiked);
 
 
-        // Servicen returnerer false, hvis observationen ikke findes.
+        // The service returns false if the observation does not exist.
         if (!success)
         {
             return NotFound();
         }
 
-        // Gå tilbage til samme side i listen. Sidetallet skal mindst være 1.
+        // Go back to the same page in the list. The page number must be at least 1.
         var url = $"{Url.Content("~/obs")}?page={Math.Max(1, currentPage)}";
 
 
-        // Behold det valgte taxonfilter, hvis brugeren havde et aktivt filter.
+        // Keep the chosen taxon filter if the user had an active filter.
         if (taxonId.HasValue)
         {
         url += $"&taxonId={taxonId.Value}";
         }
 
-        // Browseren henter listen igen med GET, så tælleren opdateres.
-        // En genindlæsning gentager dermed ikke POST-kaldet.
+        // The browser loads the list again with GET, so the counter is updated.
+        // A reload therefore does not repeat the POST request.
         return LocalRedirect(url);
 
     }

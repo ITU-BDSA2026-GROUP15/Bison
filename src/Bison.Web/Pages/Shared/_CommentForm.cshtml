@@ -3,7 +3,7 @@
 <div class="commentbox">
     <h3>What is your comment, @(User.Identity?.Name)?</h3>
 
-    @* Share sender tekst og taxon til CreateObservationModel.OnPost(). *@
+    @* Share sends text and taxon to CreateObservationModel.OnPost(). *@
     <form method="post" asp-page="/CreateComment">
         <div asp-validation-summary="All"></div>
 

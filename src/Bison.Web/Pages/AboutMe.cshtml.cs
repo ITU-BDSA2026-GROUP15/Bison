@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc; // IActionResult
 
 namespace Bison.Web.Pages;
 
-// Kræver login, for at man kan se siden.
+// Requires login to see the page.
 [Authorize]
 public class AboutMeModel : PageModel
 {

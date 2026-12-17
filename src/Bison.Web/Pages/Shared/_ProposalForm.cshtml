@@ -3,7 +3,7 @@
 <div class="proposalbox">
     <h3>What do you propose, @(User.Identity?.Name)?</h3>
 
-    @* Share sender tekst og taxon til CreateObservtionModel.OnPost(). *@
+    @* Share sends text and taxon to CreateObservtionModel.OnPost(). *@
     <form method="post" asp-page="/CreateProposal">
         <div asp-validation-summary="All"></div>
 
@@ -16,7 +16,7 @@
             required = "required"
         })
 
-        @* Vis navnet på taxonet, men send dets ID. *@
+        @* Show the name of the taxon, but send its ID. *@
         <label for="proposal-taxon">Taxon</label>
         @Html.DropDownList(
             "TaxonId",

@@ -1,18 +1,18 @@
 namespace Bison.Tests;
 
-// Testdata (Johan og Yuki) kommer fra InMemoryDb.SeedJohanAndYuki().
+// Test data (Johan and Yuki) comes from InMemoryDb.SeedJohanAndYuki().
 public class ApiTests : IClassFixture<InMemoryDb>
 {
-    // En HttpClient, der taler direkte med den in-memory app.
+    // An HttpClient that talks directly to the in-memory app.
     private readonly HttpClient _client;
 
     public ApiTests(InMemoryDb db)
     {
-        // Testdata skal ind FØR appen starter. Program.cs seeder kun databasen,
-        // hvis der ikke allerede findes forfattere og posts.
+        // Test data must go in BEFORE the app starts. Program.cs only seeds the database
+        // if there are no authors and posts already.
         db.SeedJohanAndYuki();
 
-        // CreateClient() starter appen.
+        // CreateClient() starts the app.
         _client = db.CreateWebApp().CreateClient();
     }
 
@@ -20,15 +20,15 @@ public class ApiTests : IClassFixture<InMemoryDb>
     public async Task PublicTimelineContainsJohansNewestObservation()
     {
         // ACT
-        // Sender en GET-request til den offentlige tidslinje og læser svaret.
+        // Sends a GET request to the public timeline and reads the response.
         var response = await _client.GetAsync("/obs");
         var html = await response.Content.ReadAsStringAsync();
 
         // ASSERT
-        // Siden skal svare OK
+        // The page must respond OK
         response.EnsureSuccessStatusCode();
 
-        // HTML'en skal indeholde både forfatteren og observationens tekst.
+        // The HTML must contain both the author and the observation's text.
         Assert.Contains("Johan", html);
         Assert.Contains("Great Egret on the pond at the edge of town. Nests in colonies, often in trees near water.", html);
     }
@@ -37,15 +37,15 @@ public class ApiTests : IClassFixture<InMemoryDb>
     public async Task PrivateTimelineContainsYukisNewestObservation()
     {
         // ACT
-        // Sender en GET-request til Yukis private tidslinje og læser svaret.
+        // Sends a GET request to Yuki's private timeline and reads the response.
         var response = await _client.GetAsync("/obs/Yuki");
         var html = await response.Content.ReadAsStringAsync();
 
         // ASSERT
-        // Siden skal svare OK
+        // The page must respond OK
         response.EnsureSuccessStatusCode();
 
-        // HTML'en skal indeholde både forfatteren og observationens tekst.
+        // The HTML must contain both the author and the observation's text.
         Assert.Contains("Yuki", html);
         Assert.Contains("A Least Bittern resting on a sandbank. Stays within cover almost all the time.", html);
     }

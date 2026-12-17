@@ -23,7 +23,7 @@ namespace Bison.Infrastructure.Repositories
         IEnumerable <ObservationDto> GetFavouriteObservations (string userId);
         Observation? GetObservationEntity(int id);
         Taxon? GetTaxon(int id);
-        // Finder den forfatter, der svarer til brugerens login-navn.
+        // Finds the author that matches the user's login name.
         Author? GetAuthorByName (string name);
 
         Author? GetAuthorByEmail(string email);

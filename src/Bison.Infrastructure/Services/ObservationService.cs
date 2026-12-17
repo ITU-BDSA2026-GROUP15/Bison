@@ -4,18 +4,18 @@ using Bison.Infrastructure.Repositories;
 using Bison.Core.Models;
 using Bison.Core.ModelsDTO;
 
-// Indeholder de oplysninger om en observation, som vises på siden.
+// Contains the information about an observation that is shown on the page.
 
 
 public interface IObservationService
 {
-    // Henter en side med observationer. Standard er side 1
+    // Gets a page of observations. Default is page 1
 
     List<ObservationDto> GetObservations (
         int page = 1,
     string sortOrder = "date");
 
-    // Henter en side med observationer fra en bestemt forfatter.
+    // Gets a page of observations from a specific author.
     List<ObservationDto> GetObservationsFromAuthor(
         string author, int page = 1);
 
@@ -31,12 +31,12 @@ public interface IObservationService
     List<ObservationDto> GetFavouriteObservations(string userId);
     IReadOnlyList<Taxon> GetTaxons();
 
-    // Forsøger at gemme en observation for den angivne forfatter.
-    // E-mailen bruges, hvis forfatteren skal oprettes.
-    // taxonId identificerer det taxon, brugeren har valgt.
-    // Returnerer true, når observationen er gemt, og false,
-    // hvis forfatternavnet eller teksten mangler, taxonet ikke findes,
-    // eller der er et billede uden licens.
+    // Tries to save an observation for the given author.
+    // The e-mail is used if the author needs to be created.
+    // taxonId identifies the taxon the user has chosen.
+    // Returns true when the observation has been saved, and false
+    // if the author name or the text is missing, the taxon does not exist,
+    // or there is a picture without a license.
     bool TryCreateObservation(
         string authorName, string email, string text, int taxonId,  string? pictureUrl, string? license);
 
@@ -69,7 +69,7 @@ public class ObservationService : IObservationService
 
     public List<ObservationDto> GetObservations(int page = 1, string sortOrder = "date")
     
-        // Sender sidetallet videre til databasekoden.
+        // Passes the page number on to the database code.
         => _repo.GetObservations(page,sortOrder).ToList();
     
 
@@ -138,34 +138,34 @@ public async Task<bool> SetLikeAsync(
     public bool TryCreateObservation(
         string authorName, string email, string text, int taxonId, string? pictureUrl, string? license)
     {
-        // En observation skal have en forfatter og en tekst.
-        // IsNullOrWhiteSpace fanger også tekst, der kun består af mellemrum.
+        // An observation must have an author and a text.
+        // IsNullOrWhiteSpace also catches text that consists only of whitespace.
         if (string.IsNullOrWhiteSpace(authorName) ||
             string.IsNullOrWhiteSpace(text))
         {
             return false;
         }
 
-        // Et billede skal have en licens.
+        // A picture must have a license.
         if (pictureUrl != null && string.IsNullOrWhiteSpace(license))
             return false;
 
-        // Slå det valgte taxon op. Et indsendt ID kan være ugyldigt,
-        // selvom brugeren normalt vælger det fra en dropdown.
+        // Look up the chosen taxon. A submitted ID can be invalid,
+        // even though the user normally picks it from a dropdown.
         var taxon = _repo.GetTaxon(taxonId);
         if (taxon is null)
             return false;
 
-        // Genbrug forfatteren, hvis vedkommende allerede findes.
-        // Operatoren ?? opretter kun en ny Author, når opslaget giver null.
-        // E-mailen bruges til at udfylde den nye forfatters oplysninger.
+        // Reuse the author if they already exist.
+        // The ?? operator only creates a new Author when the lookup returns null.
+        // The e-mail is used to fill in the new author's details.
         var author = _repo.GetAuthorByEmail(email) ?? new Author
         {
             Name = authorName,
             Email = email
         };
 
-        // Knyt observationen til forfatteren og det valgte taxon.
+        // Link the observation to the author and the chosen taxon.
         var observation = new Observation
         {
             Author = author,
@@ -173,85 +173,85 @@ public async Task<bool> SetLikeAsync(
             PictureUrl = pictureUrl,
             License = license,
 
-            // Fjern mellemrum før og efter teksten.
+            // Remove whitespace before and after the text.
             Text = text.Trim(),
 
-            // Brug serverens aktuelle tid i UTC som oprettelsestidspunkt.
+            // Use the server's current time in UTC as the creation time.
             TimeStamp = DateTime.UtcNow
         };
 
-        // InsertPost registrerer observationen til indsættelse.
-        // Save skriver ændringerne til databasen. Hvis Author er ny,
-        // bliver den gemt sammen med observationen.
+        // InsertPost registers the observation for insertion.
+        // Save writes the changes to the database. If Author is new,
+        // it is saved together with the observation.
         _repo.InsertPost(observation);
         _repo.Save();
 
-        // true betyder, at gemningen blev gennemført.
+        // true means the save was completed.
         return true;
     }
 
     public bool TryCreateComment(
         string authorName, string email, string text, int observationId)
     {
-        // En kommentar skal have en forfatter, en tekst og et id der knytter den til en obs.
-        // IsNullOrWhiteSpace fanger også tekst, der kun består af mellemrum.
+        // A comment must have an author, a text and an id that links it to an obs.
+        // IsNullOrWhiteSpace also catches text that consists only of whitespace.
         if (string.IsNullOrWhiteSpace(authorName) ||
-            string.IsNullOrWhiteSpace(text) || observationId <= 0) // 0 er svarende til null for int
+            string.IsNullOrWhiteSpace(text) || observationId <= 0) // 0 corresponds to null for int
         {
             return false;
         }
 
-        // Slå den tilknytted observation op. Et indsendt ID kan være ugyldigt,
-        // selvom brugeren normalt vælger det fra en dropdown.
+        // Look up the linked observation. A submitted ID can be invalid,
+        // even though the user normally picks it from a dropdown.
         var obs = _repo.GetObservationEntity(observationId);
         if (obs is null)
             return false;
 
-        // Genbrug forfatteren, hvis vedkommende allerede findes.
-        // Operatoren ?? opretter kun en ny Author, når opslaget giver null.
-        // E-mailen bruges til at udfylde den nye forfatters oplysninger.
+        // Reuse the author if they already exist.
+        // The ?? operator only creates a new Author when the lookup returns null.
+        // The e-mail is used to fill in the new author's details.
         var author = _repo.GetAuthorByName(authorName) ?? new Author
         {
             Name = authorName,
             Email = email
         };
 
-        // Knyt kommentaren til forfatteren og den valgte observation.
+        // Link the comment to the author and the chosen observation.
         var comment = new Comment
         {
             Author = author,
             Observation = obs,
 
-            // Fjern mellemrum før og efter teksten.
+            // Remove whitespace before and after the text.
             Text = text.Trim(),
 
-            // Brug serverens aktuelle tid i UTC som oprettelsestidspunkt.
+            // Use the server's current time in UTC as the creation time.
             TimeStamp = DateTime.UtcNow
         };
 
-        // InsertPost registrerer kommentaren til indsættelse.
-        // Save skriver ændringerne til databasen. Hvis Author er ny,
-        // bliver den gemt sammen med observationen.
+        // InsertPost registers the comment for insertion.
+        // Save writes the changes to the database. If Author is new,
+        // it is saved together with the observation.
         _repo.InsertPost(comment);
         _repo.Save();
 
-        // true betyder, at gemningen blev gennemført.
+        // true means the save was completed.
         return true;
     }
 
     public bool TryCreateProposal(
         string authorName, string email, string text, int observationId, int taxonId)
     {
-        // En proposal skal have en forfatter, et id der knytter den til en obs, samt et taxon id.
-        // IsNullOrWhiteSpace fanger også tekst, der kun består af mellemrum.
+        // A proposal must have an author, an id that links it to an obs, and a taxon id.
+        // IsNullOrWhiteSpace also catches text that consists only of whitespace.
         if (string.IsNullOrWhiteSpace(authorName) || string.IsNullOrWhiteSpace(text) ||
-            observationId <= 0 || taxonId <= 0) // 0 er svarende til null for int
+            observationId <= 0 || taxonId <= 0) // 0 corresponds to null for int
         {
             return false;
         }
 
-        // Slå den tilknytted proposal op. Et indsendt ID kan være ugyldigt,
-        // selvom brugeren normalt vælger det fra en dropdown.
+        // Look up the linked proposal. A submitted ID can be invalid,
+        // even though the user normally picks it from a dropdown.
         var taxon = _repo.GetTaxon(taxonId);
         if (taxon is null)
             return false;
@@ -260,37 +260,37 @@ public async Task<bool> SetLikeAsync(
         if (obs is null)
             return false;
 
-        // Genbrug forfatteren, hvis vedkommende allerede findes.
-        // Operatoren ?? opretter kun en ny Author, når opslaget giver null.
-        // E-mailen bruges til at udfylde den nye forfatters oplysninger.
+        // Reuse the author if they already exist.
+        // The ?? operator only creates a new Author when the lookup returns null.
+        // The e-mail is used to fill in the new author's details.
         var author = _repo.GetAuthorByName(authorName) ?? new Author
         {
             Name = authorName,
             Email = email
         };
 
-        // Knyt proposal til forfatteren og den valgte observation.
+        // Link the proposal to the author and the chosen observation.
         var proposal = new Proposal
         {
             Author = author,
             Observation = obs,
             ObservationId = observationId,
 
-            // Fjern mellemrum før og efter teksten.
+            // Remove whitespace before and after the text.
             Taxon = taxon,
             Text = text.Trim(),
 
-            // Brug serverens aktuelle tid i UTC som oprettelsestidspunkt.
+            // Use the server's current time in UTC as the creation time.
             TimeStamp = DateTime.UtcNow
         };
 
-        // InsertPost registrerer proposal til indsættelse.
-        // Save skriver ændringerne til databasen. Hvis Author er ny,
-        // bliver den gemt sammen med proposal.
+        // InsertPost registers the proposal for insertion.
+        // Save writes the changes to the database. If Author is new,
+        // it is saved together with the proposal.
         _repo.InsertPost(proposal);
         _repo.Save();
 
-        // true betyder, at gemningen blev gennemført.
+        // true means the save was completed.
         return true;
     }
 

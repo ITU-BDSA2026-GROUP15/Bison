@@ -13,14 +13,14 @@
     This cannot be undone.
 </p>
 
-@* method="post" + Razor Pages giver automatisk et antiforgery-token, så andre sider ikke kan sende formularen på brugerens vegne. *@
+@* method="post" + Razor Pages automatically provides an antiforgery token, so other sites cannot submit the form on the user's behalf. *@
 <form method="post">
-    @* Viser fejl, hvis sletningen af login-brugeren mislykkes. *@
+    @* Shows errors if deleting the login user fails. *@
     <div asp-validation-summary="ModelOnly"></div>
 
     <p>Would you like to keep your observations online?</p>
 
-    @* De to radioknapper binder til KeepObservations (true/false). *@
+    @* The two radio buttons bind to KeepObservations (true/false). *@
     <div>
         <input type="radio" id="keep-false" asp-for="KeepObservations" value="false" />
         <label for="keep-false">No, delete my observations</label>

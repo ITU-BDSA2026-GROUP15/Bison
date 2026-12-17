@@ -4,57 +4,57 @@ using Bison.Infrastructure.Services;
 
 namespace Bison.Tests;
 
-// Hver test laver sin egen InMemoryDb, fordi testene har forskellige data
-// og genbruger de samme TaxonId'er. En delt database ville blande dem sammen.
+// Each test creates its own InMemoryDb, because the tests have different data
+// and reuse the same TaxonIds. A shared database would mix them up.
 public class FilterServiceTests
 {
-    // Tester, at et ukendt taxon giver en tom liste.
+    // Tests that an unknown taxon gives an empty list.
     [Fact]
     public void getObservationsFromTaxon_unknownTaxon_returnsEmptyList()
     {
         //arrange
-        // InMemoryDb giver en tom, isoleret database med tabellerne oprettet.
-        // using var sørger for, at databasen lukkes, når testen slutter.
+        // InMemoryDb gives an empty, isolated database with the tables created.
+        // using var makes sure the database is closed when the test ends.
         using var db = new InMemoryDb();
         using var context = db.CreateContext();
 
-        // Repositoryet får adgang til testdatabasen gennem context.
+        // The repository gets access to the test database through context.
         using var repository = new PostRepository(context);
 
-        // FilterService får repositoryet gennem sin konstruktør.
+        // FilterService gets the repository through its constructor.
         var service = new FilterService(repository);
 
-        //act - Søg efter taxon 999, som ikke findes i den tomme database.
+        //act - Search for taxon 999, which does not exist in the empty database.
         var result = service.GetObservationsFromTaxon(999);
 
-        //assert - Kontrollér, at resultatet er en tom liste.
+        //assert - Check that the result is an empty list.
         Assert.Empty(result);
     }
 
-    [Fact] //- Tester, at et kendt taxon giver den forventede observation.
+    [Fact] //- Tests that a known taxon gives the expected observation.
     public void GetObservationsFromTaxon_ExactMatch_ReturnsObservation()
     {
-        // InMemoryDb giver en tom, isoleret database med tabellerne oprettet.
+        // InMemoryDb gives an empty, isolated database with the tables created.
         using var db = new InMemoryDb();
         using var context = db.CreateContext();
 
-        // Opretter det taxon, vi senere filtrerer på.
-        //vernacularName er det danske navn, som vises i viewet, fra taxon.cs
+        // Creates the taxon we filter on later.
+        //vernacularName is the Danish name shown in the view, from taxon.cs
         var taxon = new Taxon
         {
             TaxonId = 1,
             VernacularName = "Ænder"
         };
 
-        // Observationen skal have en forfatter, som servicen kan læse.
+        // The observation must have an author that the service can read.
         var author = new Author
         {
             Name = "Anne",
             Email = "anne@example.test"
         };
 
-        // Taxon = taxon knytter observationen direkte til taxonet ovenfor.
-        // Author = author knytter observationen til forfatteren.
+        // Taxon = taxon links the observation directly to the taxon above.
+        // Author = author links the observation to the author.
         var observation = new Observation
         {
             Taxon = taxon,
@@ -63,74 +63,74 @@ public class FilterServiceTests
             TimeStamp = new DateTime(2026, 1, 1, 12, 0, 0)
         };
 
-        // Add markerer observationen og de tilknyttede nye objekter til indsættelse.
+        // Add marks the observation and the linked new objects for insertion.
         context.Observations.Add(observation);
 
-        // Gemmer observationen, taxonet og forfatteren i testdatabasen.
+        // Saves the observation, the taxon and the author in the test database.
         context.SaveChanges();
 
-        // Fjerner objekterne fra contextens hukommelse.
-        // Repositoryet skal derfor hente data fra databasen igen.
+        // Removes the objects from the context's memory.
+        // The repository therefore has to load the data from the database again.
         context.ChangeTracker.Clear();
 
-        // Opretter repositoryet og giver det til filterservicen.
+        // Creates the repository and gives it to the filter service.
         using var repository = new PostRepository(context);
         var service = new FilterService(repository);
 
-        // act - Søg efter taxon 1, som vi netop har oprettet i databasen.
+        // act - Search for taxon 1, which we just created in the database.
         var result = service.GetObservationsFromTaxon(1);
 
-        // assert - Kontrollér, at resultatet indeholder præcis én observation, og at den er den forventede.
+        // assert - Check that the result contains exactly one observation, and that it is the expected one.
 
-        // Single kontrollerer, at resultatet indeholder præcis ét element.
-        // Det element returneres og gemmes i actual.
+        // Single checks that the result contains exactly one element.
+        // That element is returned and stored in actual.
         var actual = Assert.Single(result);
 
-        // Kontrollerer, at resultatet indeholder den forventede observation.
-        // Message er viewmodellens navn for observationens Text.
+        // Checks that the result contains the expected observation.
+        // Message is the view model's name for the observation's Text.
         Assert.Equal("En and ved søen", actual.Text);
         Assert.Equal("Anne", actual.AuthorName);
     }
 
-    // Tester, at observationer fra en undergruppe også kommer med i resultatet.
+    // Tests that observations from a subgroup are also included in the result.
     [Fact]
     public void GetObservationsFromTaxon_Subtaxon_ReturnsObservation()
     {
         //arrange
-        // InMemoryDb giver en tom, isoleret database med tabellerne oprettet.
+        // InMemoryDb gives an empty, isolated database with the tables created.
         using var db = new InMemoryDb();
         using var context = db.CreateContext();
 
-        // Opretter det overordnede taxon, som vi vil filtrere på.
+        // Creates the parent taxon that we want to filter on.
         var parentTaxon = new Taxon
         {
             TaxonId = 1,
             VernacularName = "Andefugle"
         };
 
-        // Opretter et subTaxon.
-        // Parent knytter Ænder til det overordnede taxon Andefugle.
+        // Creates a subTaxon.
+        // Parent links Ænder to the parent taxon Andefugle.
         var childTaxon = new Taxon
         {
             TaxonId = 2,
             VernacularName = "Ænder",
             Parent = parentTaxon
         };
-        // Opretter et taxon, som ikke er relateret til Andefugle.
+        // Creates a taxon that is not related to Andefugle.
         var unrelatedTaxon = new Taxon
         {
             TaxonId = 10,
             VernacularName = "Solsort"
         };
 
-        // Opretter observationens forfatter.
+        // Creates the observation's author.
         var author = new Author
         {
             Name = "Anne",
             Email = "anne@example.test"
         };
 
-        // Observationen knyttes til subTaxonet Ænder.
+        // The observation is linked to the subTaxon Ænder.
         var observation = new Observation
         {
             Taxon = childTaxon,
@@ -147,30 +147,30 @@ public class FilterServiceTests
             TimeStamp = new DateTime(2026, 1, 1, 12, 0, 0)
         };
 
-        // Tilføjer observationen og de tilknyttede objekter.
-        // EF Core følger også forbindelsen fra childTaxon til parentTaxon.
+        // Adds the observation and the linked objects.
+        // EF Core also follows the relation from childTaxon to parentTaxon.
         context.Observations.AddRange(observation, unrelatedObservation);
 
-        // Gemmer forfatteren, begge taxoner og observationen i databasen.
+        // Saves the author, both taxons and the observation in the database.
         context.SaveChanges();
 
-        // Fjerner de gemte objekter fra contextens hukommelse.
-        // Repositoryet skal selv indlæse taxonerne og deres relation.
+        // Removes the saved objects from the context's memory.
+        // The repository has to load the taxons and their relation itself.
         context.ChangeTracker.Clear();
 
-        // Opretter repositoryet og filterservicen med testdatabasen.
+        // Creates the repository and the filter service with the test database.
         using var repository = new PostRepository(context);
         var service = new FilterService(repository);
 
         //act
-        // Filtrerer på Andefugle, selvom observationen er knyttet til Ænder.
+        // Filters on Andefugle, even though the observation is linked to Ænder.
         var result = service.GetObservationsFromTaxon(1);
 
         //assert
-        // Kontrollerer, at præcis én observation bliver returneret.
+        // Checks that exactly one observation is returned.
         var actual = Assert.Single(result);
 
-        // Kontrollerer, at observationen fra undertaxonet er med.
+        // Checks that the observation from the subtaxon is included.
         Assert.Equal("En and ved søen", actual.Text);
     }
 

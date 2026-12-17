@@ -6,11 +6,11 @@ namespace Bison.Tests;
 
 public class ObservationCreationIntegrationTest
 {
-    [Fact] //fact gør at vi kan lave testmetoden uden parametre. Markerer metoden som en xUnit-test uden testdata.
+    [Fact] //fact lets us make the test method without parameters. Marks the method as an xUnit test without test data.
     public void tryCreateObservationThatAppearsInPublicAndAuthorLists()
     {
-        //arrange - InMemoryDb giver en tom, isoleret database med tabellerne oprettet.
-        // Testen skriver data, så den får sin egen database.
+        //arrange - InMemoryDb gives an empty, isolated database with the tables created.
+        // The test writes data, so it gets its own database.
         using var db = new InMemoryDb();
         using var writeContext = db.CreateContext();
 
@@ -30,11 +30,11 @@ public class ObservationCreationIntegrationTest
         const string authorEmail = "anne@example.test";
         const string observationText = "Jeg så en solsort i haven";
 
-        //act - Opret en observation for en forfatter, der endnu ikke findes.
+        //act - Create an observation for an author that does not exist yet.
         var created = writeService.TryCreateObservation(authorName , authorEmail, observationText,  taxon.TaxonId, null, null);
 
-        // Assert: Læs tilbage med en ny context på samme database,
-        // så vi kontrollerer det, der faktisk blev gemt.
+        // Assert: Read back with a new context on the same database,
+        // so we check what was actually saved.
         Assert.True(created);
 
         using var readContext = db.CreateContext();

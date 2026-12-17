@@ -3,12 +3,12 @@ using Microsoft.Playwright.NUnit;
 
 namespace Bison.Web.UITests;
 
-// Fælles basisklasse for vores UI-tests. Med BaseURL kan en test nøjes med at skrive
-// Page.GotoAsync("/") i stedet for at kende den port, Bison tilfældigvis kører på.
+// Shared base class for our UI tests. With BaseURL a test only needs to write
+// Page.GotoAsync("/") instead of knowing the port Bison happens to run on.
 public abstract class BisonPageTest : PageTest
 {
-    // Oprettes af Program.cs ved opstart. GitHub-login kan en test ikke klikke sig igennem,
-    // så vi bruger almindeligt login med e-mail og adgangskode.
+    // Created by Program.cs on startup. A test can't click its way through GitHub login,
+    // so we use regular login with e-mail and password.
     protected const string TestUserEmail = "edka@itu.dk";
     private const string TestUserPassword = "123456";
 

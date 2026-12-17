@@ -4,7 +4,7 @@ namespace Bison.Web.UITests;
 
 public class LoggedInNavigationTests : BisonPageTest
 {
-    // [SetUp] kører før hver test. Hver test får sin egen browsersession og skal derfor logge ind selv.
+    // [SetUp] runs before each test. Each test gets its own browser session and therefore has to log in itself.
     [SetUp]
     public async Task LogIn()
     {

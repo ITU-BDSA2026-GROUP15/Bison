@@ -11,8 +11,8 @@ public class ObservationCreationUnitTest
 [Fact]
  public void tryCreateObservationFromVaildTaxon()
     {
-        //arrange - reporsitorty kender allerede til taxonet og forfatteren
-        //så vi kan oprette en observation med et eksisterende taxon og forfatter
+        //arrange - reporsitorty already knows the taxon and the author
+        //so we can create an observation with an existing taxon and author
 
         var taxon = new Taxon{TaxonId = 1, VernacularName = "Solsort"};
         var author = new Author{Name = "Anne", Email = "anne@example.com"};
@@ -20,16 +20,16 @@ public class ObservationCreationUnitTest
         using var repository = new TestRepository(taxon, author);
         var service = new ObservationService(repository);
 
-        //act - forsøger at oprette en observation ud fra taxon og forfatteren, som repository kender til.
+        //act - tries to create an observation from the taxon and the author that the repository knows.
 
         var created = service.TryCreateObservation( author.Name , author.Email,"Jeg så en solsort i haven",  taxon.TaxonId, null, null);
 
 
-        //assert - forventer, at servicen returnerer true og sender en
-        // observation med det valgte taxon, den rigtige forfatter og den
-        // indtastede tekst til repositoryet.forventer også, at Save() kaldes.
+        //assert - expects the service to return true and send an
+        // observation with the chosen taxon, the correct author and the
+        // entered text to the repository.also expects Save() to be called.
 
-        //same betyder, at det er den samme instans af objektet, som vi forventer.
+        //same means that it is the same instance of the object that we expect.
         Assert.True(created,"Observation was created successfully");
         var observation = Assert.IsType<Observation>(repository.InsertedPost);
         Assert.Same(taxon, observation.Taxon);
@@ -41,24 +41,24 @@ public class ObservationCreationUnitTest
     [Fact]
     public void tryCreateObservationFromUnknownTaxon()
     {
-        //arrange - reporsitorty kender allerede til taxonet og forfatteren
-        //så vi kan oprette en observation med et eksisterende taxon og forfatter
+        //arrange - reporsitorty already knows the taxon and the author
+        //so we can create an observation with an existing taxon and author
 
         var taxon = new Taxon{TaxonId = 1,};
         var author = new Author{Name = "Anne", Email = "anne@example.com"};
         using var repository = new TestRepository(taxon, author);
         var service = new ObservationService(repository);
-        //act - 999 er et ukendt taxon id
+        //act - 999 is an unknown taxon id
         var created = service.TryCreateObservation( author.Name , author.Email,"Jeg så en fugl",  999, null, null);
 
 
 
 
-        //assert - AssertFalse tester om servicen returnerer false,
-        // og at repository ikke modtager nogen observation og Save() ikke kaldes.
+        //assert - AssertFalse tests whether the service returns false,
+        // and that the repository does not receive any observation and Save() is not called.
 
-        //Assert.Null tester om repository.InsertedPost er null,
-        // hvilket betyder, at ingen observation blev oprettet.
+        //Assert.Null tests whether repository.InsertedPost is null,
+        // which means that no observation was created.
         Assert.False(created,"Observation was not created successfully");
         Assert.Null(repository.InsertedPost);
         Assert.False(repository.SaveCalled);

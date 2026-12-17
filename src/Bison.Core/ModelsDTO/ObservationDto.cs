@@ -10,8 +10,8 @@ public class ObservationDto
 
     public string AuthorName { get; set; } = string.Empty;
 
-    // True, hvis forfatteren har brugt "Forget me!" og observationen er koblet fra brugeren.
-    // Bruges i views, så "deleted user" ikke bliver et link til /obs/{author}.
+    // True if the author has used "Forget me!" and the observation has been detached from the user.
+    // Used in views so that "deleted user" does not become a link to /obs/{author}.
     public bool IsAuthorDeleted { get; set; }
 
     public string DanishVernacularName { get; set; } = string.Empty;

@@ -8,9 +8,8 @@ public class Taxon {
     public string dwc_TaxonID { get; set; } = string.Empty;
     public string? VernacularName { get; set; }
 
-    // Roden i taxon-træet har ingen forælder.
-    // måske rettet på et tidspunkt?!
-    //Hvis alle taxoner i  joined.csv har et parent-ID, må den øverste forælder ligge uden for datasættet.
+    // The root of the taxon tree has no parent.
+    //If all taxons in  joined.csv have a parent ID, the topmost parent must lie outside the dataset.
     public int? ParentId { get; set; }
 
     public Taxon? Parent { get; set; }

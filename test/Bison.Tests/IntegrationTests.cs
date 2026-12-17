@@ -2,19 +2,19 @@ using Bison.Infrastructure.Repositories;
 
 namespace Bison.Tests;
 
-// Integrationstests af PostRepository mod en rigtig (in-memory) SQLite-database.
-// ARRANGE sker i InMemoryDb.SeedJohanAndYuki(): testene forventer, at Yuki og Johan hver har én observation.
-// Johans observation sikrer, at filtreringen på forfatter faktisk bliver testet.
-// Ændrer vi i SeedJohanAndYuki, skal disse tests også rettes.
-// IntegrationTests.cs bruger ikke længere TestDatabase eller Dbfacade.
+// Integration tests of PostRepository against a real (in-memory) SQLite database.
+// ARRANGE happens in InMemoryDb.SeedJohanAndYuki(): the tests expect Yuki and Johan to each have one observation.
+// Johan's observation makes sure the filtering on author is actually tested.
+// If we change SeedJohanAndYuki, these tests must be updated too.
+// IntegrationTests.cs no longer uses TestDatabase or Dbfacade.
 public class IntegrationTests : IClassFixture<InMemoryDb>, IDisposable
 {
-    // Den DBFacade, testene kalder - peger på testdatabasen i stedet for bison.db.
+    // The DBFacade the tests call - points to the test database instead of bison.db.
     private readonly PostRepository _repo;
 
     public IntegrationTests(InMemoryDb testDb)
     {
-        // Ingen DI-container her: vi laver selv DBFacade og giver den testdatabasens sti.
+        // No DI container here: we create the DBFacade ourselves and give it the test database's path.
        testDb.SeedJohanAndYuki();
 
        _repo=new PostRepository(testDb.CreateContext());
@@ -38,7 +38,7 @@ public class IntegrationTests : IClassFixture<InMemoryDb>, IDisposable
         var observations = _repo.GetObservationsByAuthor("Yuki", 1);
 
         // ASSERT
-        // Alle observationer skal være Yukis.
+        // All observations must be Yuki's.
         Assert.NotEmpty(observations);
         Assert.All(observations, o => Assert.Equal("Yuki", o.AuthorName));
     }
