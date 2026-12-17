@@ -173,4 +173,49 @@ public class FilterServiceTests
         // Kontrollerer, at observationen fra undertaxonet er med.
         Assert.Equal("En and ved søen", actual.Text);
     }
+
+    // tests that paging works, when filtering on a taxon - 40 observations is 32 on first page and 8 on the second
+    [Theory]
+    [InlineData("date")]
+    [InlineData("popularity")]
+    public void GetObservationsFromTaxon_TwoPages_ShowsEveryObservationOnce(string sortOrder)
+    {
+        // arrange
+        using var db = new InMemoryDb();
+        using var context = db.CreateContext();
+
+        var taxon = new Taxon { TaxonId = 1, VernacularName = "Ænder" };
+        var author = new Author { Name = "Anne", Email = "anne@example.test" };
+
+        for (var i = 1; i <= 40; i++)
+        {
+            context.Observations.Add(new Observation
+            {
+                Taxon = taxon,
+                Author = author,
+                Text = $"Observation {i}",
+                TimeStamp = new DateTime(2026, 1, 1).AddDays(i)
+            });
+        }
+
+        context.SaveChanges();
+        context.ChangeTracker.Clear();
+
+        using var repository = new PostRepository(context);
+        var service = new FilterService(repository);
+
+        // act
+        var page1 = service.GetObservationsFromTaxon(1, 1, sortOrder);
+        var page2 = service.GetObservationsFromTaxon(1, 2, sortOrder);
+
+        // assert
+        Assert.Equal(32, page1.Count);
+        Assert.Equal(8, page2.Count);
+
+        var allIds = page1.Concat(page2).Select(o => o.Id).ToList();
+        Assert.Equal(40, allIds.Distinct().Count()); // distinct removes duplicates -> if fewer than 40, some are shown more than once and others are missing
+
+        Assert.Equal("Observation 40", page1.First().Text); // newest on first page
+        Assert.Equal("Observation 1", page2.Last().Text);
+    }
 }

@@ -62,6 +62,28 @@ public class ObservationCreationUnitTest
         Assert.False(created,"Observation was not created successfully");
         Assert.Null(repository.InsertedPost);
         Assert.False(repository.SaveCalled);
+    }
 
+    // makes sure a picture has a license otherwise it won't be saved
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void TryCreateObservation_PictureWithoutLicense_IsNotSaved(string? license)
+    {
+        // arrange
+        var taxon = new Taxon { TaxonId = 1, VernacularName = "Solsort" };
+        var author = new Author { Name = "Anne", Email = "anne@example.com" };
+        using var repository = new TestRepository(taxon, author);
+        var service = new ObservationService(repository);
+
+        // act
+        var result = service.TryCreateObservation(
+            author.Name, author.Email, "En solsort", taxon.TaxonId, "/uploads/solsort.jpg", license);
+
+        // assert
+        Assert.False(result);
+        Assert.Null(repository.InsertedPost);
+        Assert.False(repository.SaveCalled);
     }
 }
