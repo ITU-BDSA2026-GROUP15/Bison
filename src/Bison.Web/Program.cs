@@ -27,7 +27,7 @@ builder.Services.AddScoped<IFilterService, FilterService>();
 builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<IPictureStorage, LocalPictureStorage>();
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
 options.SignIn.RequireConfirmedAccount = false;
 
@@ -66,7 +66,7 @@ using (var scope = app.Services.CreateScope())
     context.Database.Migrate(); //opretter kun database, hvis den slet ikke findes
     DbInitializer.SeedDatabase(context);
 
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
     await DbInitializer.SeedUsersAsync(userManager);
 }
 

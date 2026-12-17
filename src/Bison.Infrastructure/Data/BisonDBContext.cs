@@ -1,11 +1,12 @@
 using Bison.Core.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Infrastructure.Data
 {
 
-    public class BisonDBContext : IdentityDbContext<ApplicationUser>
+    public class BisonDBContext : IdentityDbContext<IdentityUser>
     {
         public BisonDBContext(DbContextOptions<BisonDBContext> options) : base(options)
         {
@@ -95,7 +96,7 @@ namespace Bison.Infrastructure.Data
            likes.HasQueryFilter(like => !like.Observation.IsDeleted);
 
 
-          // UserId is deliberately not a foreign key: likes are kept when a user
+          //UserId is deliberately not a foreign key: likes are kept when a user
           // is forgotten, as an anonymous ID that no longer points to any account.
             likes.HasIndex(like => like.UserId);
 

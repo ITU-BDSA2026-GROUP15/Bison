@@ -5,8 +5,6 @@ using Bison.Core.Models;
 using Bison.Core.ModelsDTO;
 
 // Indeholder de oplysninger om en observation, som vises på siden.
-//translates between Repo and ObservationViewModel
-public record ObservationViewModel(string Author, string Message, string Timestamp, string? PictureUrl = null, string? License = null);
 
 
 public interface IObservationService
