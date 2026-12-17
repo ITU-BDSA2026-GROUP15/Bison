@@ -2,7 +2,7 @@ using System.Reflection;
 using Bison.Core.Models;
 using Bison.Infrastructure.Services;
 
-namespace Bison.Web.Tests;
+namespace Bison.Tests;
 
 public class ProposalsUnitTests
 {

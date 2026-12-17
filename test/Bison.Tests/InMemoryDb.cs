@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;           
 using Microsoft.Extensions.DependencyInjection.Extensions; 
 
-namespace Bison.Web.Tests;
+namespace Bison.Tests;
 
 public class InMemoryDb : IDisposable
 {

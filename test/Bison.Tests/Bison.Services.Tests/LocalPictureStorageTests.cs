@@ -1,7 +1,7 @@
 using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Http;
 
-namespace Bison.Web.Tests;
+namespace Bison.Tests;
 
 // testing which files a user can upload
 public class LocalPictureStorageTests

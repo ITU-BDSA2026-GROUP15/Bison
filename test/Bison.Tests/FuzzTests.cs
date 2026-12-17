@@ -5,7 +5,7 @@ using Bison.Core.ModelsDTO;
 using Bison.Infrastructure.Repositories;
 using Bison.Infrastructure.Services;
 
-namespace Bison.Web.Tests;
+namespace Bison.Tests;
 
 
 public class FuzzTests

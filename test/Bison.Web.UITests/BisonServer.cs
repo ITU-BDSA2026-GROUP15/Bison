@@ -7,7 +7,7 @@ namespace Bison.Web.UITests;
 // og [OneTimeTearDown] én gang efter dem. Bison skal altså kun starte én gang pr. testkørsel.
 //
 // Bison kører som sin egen proces, fordi browseren skal bruge en rigtig netværksport.
-// WebApplicationFactory (som i Bison.Web.Tests) kører appen uden en port, så Chromium ikke kan nå den.
+// WebApplicationFactory (som i Bison.Tests) kører appen uden en port, så Chromium ikke kan nå den.
 [SetUpFixture]
 public class BisonServer
 {

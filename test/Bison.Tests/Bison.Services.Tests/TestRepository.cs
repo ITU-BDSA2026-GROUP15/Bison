@@ -3,7 +3,7 @@ using Bison.Core.ModelsDTO;
 using Bison.Infrastructure.Repositories;
 using System.Linq;
 
-namespace Bison.Web.Tests;
+namespace Bison.Tests;
 
 
 internal sealed class TestRepository : IPostRepository
